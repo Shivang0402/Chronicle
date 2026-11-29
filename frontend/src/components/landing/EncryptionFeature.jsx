@@ -55,7 +55,7 @@ function ClosingLock() {
       className="h-24 w-24 shrink-0 text-sage-deep sm:h-28 sm:w-28"
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: false, amount: 0.6 }}
+      viewport={{ once: true, amount: 0.45 }}
     >
       <motion.circle
         cx="48"
@@ -90,16 +90,16 @@ function ClosingLock() {
             opacity: reduce ? 1 : 0.55,
           },
           visible: {
-            y: 0,
-            rotate: 0,
+            y: reduce ? 0 : [-12, 3, 0],
+            rotate: reduce ? 0 : [-16, 2, 0],
             opacity: 1,
             transition: reduce
               ? { duration: 0 }
               : {
-                  type: "spring",
-                  stiffness: 210,
-                  damping: 15,
+                  duration: 0.9,
                   delay: 0.18,
+                  times: [0, 0.65, 1],
+                  ease: easing,
                 },
           },
         }}
@@ -114,15 +114,15 @@ function ClosingLock() {
           },
           visible: {
             y: 0,
-            scale: 1,
+            scale: reduce ? 1 : [0.94, 1.03, 1],
             opacity: 1,
             transition: reduce
               ? { duration: 0 }
               : {
-                  type: "spring",
-                  stiffness: 190,
-                  damping: 17,
+                  duration: 0.6,
                   delay: 0.05,
+                  times: [0, 0.65, 1],
+                  ease: easing,
                 },
           },
         }}
