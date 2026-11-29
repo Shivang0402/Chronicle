@@ -36,7 +36,7 @@ export default function ArchiveLedger() {
   );
 
   return (
-    <section id="features" className="scroll-mt-24 bg-warm-beige/40 py-12 sm:py-16 md:py-20">
+    <section id="features" className="scroll-mt-24 overflow-x-hidden bg-warm-beige/40 py-12 sm:py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-6 sm:px-10 lg:px-16">
         <div className="mb-8 grid gap-5 md:mb-9 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
@@ -59,18 +59,26 @@ export default function ArchiveLedger() {
           </Reveal>
         </div>
 
-        <RevealGroup className="border-t border-charcoal/15" stagger={0.1} delay={0.2} amount={0.1}>
-          {entries.map((entry) => (
-            <RevealItem key={entry.title} variant="up" y={8}>
-              <article key={entry.title} className={`group grid gap-2 border-b border-charcoal/10 py-3 sm:py-5 md:grid-cols-12 md:gap-8 ${entry === entries[2] ? "hidden sm:grid" : ""}`}>
-                <div className="flex items-center gap-3 text-[9px] uppercase tracking-wider text-muted-gray sm:text-[10px] md:col-span-3 md:block">
-                  <time>{entry.date}</time>
-                  <span className="h-1 w-1 rounded-full bg-sage md:my-3 md:block" />
-                  <span className="text-charcoal-muted">{entry.mood}</span>
+        <RevealGroup className="grid gap-3 sm:gap-4" stagger={0.12} delay={0.15} amount={0.15}>
+          {entries.map((entry, index) => (
+            <RevealItem
+              key={entry.title}
+              variant={index % 2 === 0 ? "left" : "right"}
+              x={32}
+              duration={0.7}
+            >
+              <article className="group relative border border-charcoal/10 bg-ivory/70 px-5 py-5 transition-colors duration-300 hover:border-sage/30 hover:bg-warm-beige/70 sm:px-6 sm:py-6 md:grid md:grid-cols-12 md:items-center md:gap-8">
+                <div className="flex items-center justify-between gap-4 md:col-span-3 md:block">
+                  <time className="block text-[10px] uppercase tracking-wider text-muted-gray">
+                    {entry.date}
+                  </time>
+                  <span className="rounded-full bg-sage-subtle px-2.5 py-1 text-[10px] font-medium text-sage-deep md:mt-3 md:inline-block">
+                    {entry.mood}
+                  </span>
                 </div>
-                <div className="md:col-span-7">
+                <div className="mt-4 md:col-span-7 md:mt-0">
                   <div className="flex items-start justify-between gap-4">
-                    <h3 className="font-serif text-lg leading-snug text-charcoal transition-colors group-hover:text-sage-deep sm:text-2xl">
+                    <h3 className="font-serif text-xl leading-snug text-charcoal transition-colors group-hover:text-sage-deep sm:text-2xl">
                       {entry.title}
                     </h3>
                     <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-sage opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
@@ -79,9 +87,8 @@ export default function ArchiveLedger() {
                     {entry.excerpt}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-gray md:col-span-2 md:flex-col md:items-end md:justify-center md:text-right">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-muted-gray md:col-span-2 md:mt-0 md:flex-col md:items-end md:justify-center md:gap-2 md:text-right">
                   <span>{entry.meta}</span>
-                  <span className="hidden h-px w-5 bg-hairline md:block" />
                   <span>{entry.tags.map((tag) => `#${tag}`).join("  ")}</span>
                 </div>
               </article>
