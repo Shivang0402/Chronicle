@@ -24,44 +24,7 @@ const EMPTY_PASSWORD_FORM = {
   confirmPassword: "",
 };
 
-const SECTIONS = [
-  {
-    id: "account",
-    label: "Account",
-    title: "Account",
-    description: "Identity and sign-in details.",
-  },
-  {
-    id: "security",
-    label: "Security & encryption",
-    title: "Security & encryption",
-    description: "Password, encryption and recovery.",
-  },
-  {
-    id: "data",
-    label: "Your data & exports",
-    title: "Your data & exports",
-    description: "Download all or part of your journal.",
-  },
-  {
-    id: "collections",
-    label: "Collections",
-    title: "Collections",
-    description: "Tags and the entries they hold.",
-  },
-  {
-    id: "sessions",
-    label: "Sessions",
-    title: "Sessions",
-    description: "Access on this device.",
-  },
-  {
-    id: "danger",
-    label: "Danger zone",
-    title: "Danger zone",
-    description: "Permanent account actions.",
-  },
-];
+const easing = [0.16, 1, 0.3, 1];
 
 function getSessionDetails() {
   if (typeof navigator === "undefined") {
@@ -91,79 +54,62 @@ function getSessionDetails() {
   return { browser, platform };
 }
 
-function SettingRow({ label, value, detail, action }) {
+function SectionHeading({ eyebrow, title, description }) {
   return (
-    <div className="grid gap-2 py-5 sm:grid-cols-[minmax(150px,0.32fr)_minmax(0,1fr)] sm:gap-8">
-      <div>
-        <p className="text-[13px] font-medium text-charcoal">{label}</p>
-        {detail ? (
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-gray">
-            {detail}
-          </p>
-        ) : null}
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="break-words text-[14px] text-charcoal-muted">
+    <div className="border-b border-hairline pb-5">
+      <span className="eyebrow">{eyebrow}</span>
+      <h2 className="mt-2 font-serif text-3xl tracking-tight text-charcoal">
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-2 max-w-md text-[13px] leading-relaxed text-charcoal-muted">
+          {description}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function DetailRow({ label, value, action }) {
+  return (
+    <div className="grid gap-2 border-b border-hairline py-4 last:border-b-0 sm:grid-cols-[minmax(120px,0.28fr)_minmax(0,1fr)] sm:gap-8">
+      <span className="flex items-center gap-2 text-[10px] uppercase tracking-wide2 text-muted-gray">
+        <span className="h-px w-3 bg-sage/60" />
+        {label}
+      </span>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <span className="break-words text-[14px] font-medium text-charcoal">
           {value}
         </span>
-        {action}
+        {action ? <div className="shrink-0">{action}</div> : null}
       </div>
     </div>
   );
 }
 
-function TextAction({ children, onClick, disabled = false, danger = false }) {
+function TextAction({
+  children,
+  onClick,
+  disabled = false,
+  danger = false,
+  subtle = false,
+  type = "button",
+}) {
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`border-b pb-0.5 text-[13px] font-medium transition-colors disabled:cursor-wait disabled:opacity-50 ${
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-wait disabled:opacity-50 ${
         danger
-          ? "border-danger/60 text-danger hover:border-danger hover:text-charcoal"
-          : "border-sage/50 text-sage-dark hover:border-sage hover:text-charcoal"
+          ? "border-danger/30 bg-danger/[0.06] text-danger hover:border-danger/60 hover:bg-danger/10"
+          : subtle
+            ? "border-hairline bg-ivory/60 text-muted-gray hover:border-sage/40 hover:text-charcoal"
+            : "border-sage/30 bg-sage-subtle/50 text-sage-dark hover:border-sage/60 hover:bg-sage-subtle"
       }`}
     >
       {children}
     </button>
-  );
-}
-
-function SettingsNav({ activeSection, onChange }) {
-  return (
-    <nav
-      aria-label="Profile settings sections"
-      className="lg:sticky lg:top-24 lg:self-start"
-    >
-      <span className="eyebrow mb-3 hidden lg:block">Sections</span>
-      <div className="no-scrollbar -mx-5 flex gap-1 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-col lg:px-0 lg:pb-0">
-        {SECTIONS.map((section) => {
-          const active = activeSection === section.id;
-
-          return (
-            <button
-              key={section.id}
-              type="button"
-              onClick={() => onChange(section.id)}
-              aria-current={active ? "page" : undefined}
-              className={`shrink-0 rounded-lg px-3 py-2.5 text-left text-[13px] transition-all duration-300 lg:w-full ${
-                section.id === "danger" ? "text-danger" : ""
-              } ${
-                active
-                  ? `bg-warm-beige/70 font-medium ${
-                      section.id === "danger" ? "text-danger" : "text-charcoal"
-                    }`
-                  : section.id === "danger"
-                    ? "hover:bg-danger/5"
-                    : "text-muted-gray hover:bg-warm-beige/40 hover:text-charcoal"
-              }`}
-            >
-              {section.label}
-            </button>
-          );
-        })}
-      </div>
-    </nav>
   );
 }
 
@@ -182,26 +128,22 @@ function PasswordForm({
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.28, ease: easing }}
       className="overflow-hidden"
     >
-      <div className="space-y-5 border-y border-hairline py-6">
+      <div className="space-y-5 border-b border-hairline py-6">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <h4 className="font-serif text-xl tracking-tight text-charcoal">
+            <h3 className="font-serif text-xl tracking-tight text-charcoal">
               Update your password
-            </h4>
-            <p className="mt-2 text-[13px] leading-relaxed text-charcoal-muted">
+            </h3>
+            <p className="mt-1 text-[12px] leading-relaxed text-charcoal-muted">
               At least 8 characters.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="shrink-0 text-[13px] text-muted-gray transition-colors hover:text-charcoal"
-          >
+          <TextAction onClick={onCancel} subtle>
             Cancel
-          </button>
+          </TextAction>
         </div>
 
         <label className="block">
@@ -219,12 +161,7 @@ function PasswordForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block">
-            <span className="field-label">
-              New password
-              <span className="text-[11px] font-normal text-muted-gray">
-                At least 8 characters
-              </span>
-            </span>
+            <span className="field-label">New password</span>
             <input
               type="password"
               name="newPassword"
@@ -261,13 +198,9 @@ function PasswordForm({
         ) : null}
 
         <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={busy}
-            className="border-b border-sage/60 pb-0.5 text-[13px] font-medium text-sage-dark transition-colors hover:border-sage hover:text-charcoal disabled:cursor-wait disabled:opacity-50"
-          >
-            {busy ? "Updating password…" : "Update password"}
-          </button>
+          <TextAction type="submit" disabled={busy}>
+            {busy ? "Updating…" : "Update password"}
+          </TextAction>
         </div>
       </div>
     </motion.form>
@@ -280,7 +213,6 @@ export default function ProfilePage() {
 
   const [tags, setTags] = useState([]);
   const [stats, setStats] = useState(null);
-  const [activeSection, setActiveSection] = useState("account");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState("pdf");
@@ -308,7 +240,7 @@ export default function ProfilePage() {
 
     let active = true;
 
-    const loadArchiveSummary = async () => {
+    const loadAccountSummary = async () => {
       const firstPage = await chronicleApi.getChronicles(
         token,
         { page: 1, limit: 20, sort: "oldest" },
@@ -346,45 +278,15 @@ export default function ProfilePage() {
         }
       }
 
-      const orderedDays = [...dateKeys].sort();
-      let longestStreak = 0;
-      let streak = 0;
-      let previousDay = null;
-      for (const key of orderedDays) {
-        const [year, month, day] = key.split("-").map(Number);
-        const currentDay = Date.UTC(year, month - 1, day);
-        streak =
-          previousDay !== null && currentDay - previousDay === 86400000
-            ? streak + 1
-            : 1;
-        longestStreak = Math.max(longestStreak, streak);
-        previousDay = currentDay;
+      const cursor = new Date();
+      if (!dateKeys.has(dayKey(cursor))) {
+        cursor.setDate(cursor.getDate() - 1);
       }
-      const today = dayKey(new Date());
-      const yesterdayDate = new Date();
-      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-      const lastDay = orderedDays.at(-1);
-      const currentStreak =
-        lastDay === today || lastDay === dayKey(yesterdayDate)
-          ? orderedDays
-              .slice()
-              .reverse()
-              .reduce((length, key, index, days) => {
-                if (index === 0) return 1;
-                const [year, month, day] = key.split("-").map(Number);
-                const [prevYear, prevMonth, prevDate] = days[index - 1]
-                  .split("-")
-                  .map(Number);
-                return length &&
-                  Date.UTC(year, month - 1, day) -
-                    Date.UTC(prevYear, prevMonth - 1, prevDate) ===
-                    86400000
-                  ? length + 1
-                  : 0;
-              }, 0)
-          : 0;
-      const now = new Date();
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      let currentStreak = 0;
+      while (dateKeys.has(dayKey(cursor))) {
+        currentStreak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
 
       if (active) {
         setTags(
@@ -396,15 +298,11 @@ export default function ProfilePage() {
           totalChronicles: entries.length,
           totalWords,
           currentStreak,
-          longestStreak,
-          entriesThisMonth: entries.filter(
-            (entry) => new Date(entry.date) >= monthStart,
-          ).length,
         });
       }
     };
 
-    loadArchiveSummary().catch(() => {});
+    loadAccountSummary().catch(() => {});
 
     return () => {
       active = false;
@@ -426,8 +324,6 @@ export default function ProfilePage() {
     ? formatEntryDate(user.createdAt)
     : "Not available";
   const verified = Boolean(user?.isEmailVerified);
-  const activeMeta =
-    SECTIONS.find((section) => section.id === activeSection) || SECTIONS[0];
 
   const statItems = [
     {
@@ -435,11 +331,11 @@ export default function ProfilePage() {
       value: stats ? Number(stats.totalChronicles || 0).toLocaleString() : "—",
     },
     {
-      label: "Words written",
+      label: "Words",
       value: stats ? Number(stats.totalWords || 0).toLocaleString() : "—",
     },
     {
-      label: "Current streak",
+      label: "Streak",
       value: stats ? Number(stats.currentStreak || 0).toLocaleString() : "—",
     },
   ];
@@ -594,237 +490,6 @@ export default function ProfilePage() {
     }
   };
 
-  const renderSection = () => {
-    if (activeSection === "security") {
-      return (
-        <div className="space-y-8">
-          <section>
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-              <h3 className="font-serif text-2xl tracking-tight text-charcoal">
-                Password
-              </h3>
-              {!passwordOpen ? (
-                <TextAction onClick={() => setPasswordOpen(true)}>
-                  Change password
-                </TextAction>
-              ) : null}
-            </div>
-
-            <div className="divide-y divide-hairline border-y border-hairline">
-              <SettingRow label="Account password" value="Configured" />
-            </div>
-
-            <AnimatePresence initial={false}>
-              {passwordOpen ? (
-                <PasswordForm
-                  form={passwordForm}
-                  error={passwordError}
-                  notice={passwordNotice}
-                  busy={changingPassword}
-                  onChange={handlePasswordChange}
-                  onSubmit={handlePasswordSubmit}
-                  onCancel={closePasswordForm}
-                />
-              ) : null}
-            </AnimatePresence>
-          </section>
-
-          <EncryptionSettings
-            token={token}
-            ownerId={getAccountId(user)}
-            onNotice={setNotice}
-          />
-        </div>
-      );
-    }
-
-    if (activeSection === "data") {
-      return (
-        <div className="space-y-6">
-          <div className="divide-y divide-hairline border-y border-hairline">
-            <SettingRow
-              label="Export entire journal"
-              value="Every entry"
-              action={
-                <TextAction onClick={() => handleOpenExport("pdf", "all")}>
-                  Choose format
-                </TextAction>
-              }
-            />
-            <SettingRow
-              label="Export selected entries"
-              value="Individual pages"
-              action={
-                <TextAction onClick={() => handleOpenExport("pdf", "selected")}>
-                  Choose entries
-                </TextAction>
-              }
-            />
-            <SettingRow
-              label="Export by date range"
-              value="Start and end date"
-              action={
-                <TextAction onClick={() => handleOpenExport("pdf", "range")}>
-                  Choose dates
-                </TextAction>
-              }
-            />
-            <SettingRow
-              label="Export by year"
-              value="One calendar year"
-              action={
-                <TextAction onClick={() => handleOpenExport("pdf", "year")}>
-                  Choose year
-                </TextAction>
-              }
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-gray">
-            <span className="text-charcoal">Formats</span>
-            <span>JSON</span>
-            <span>Markdown</span>
-            <span>Styled PDF</span>
-          </div>
-
-          <p className="border-l border-sage/50 pl-5 text-[13px] leading-relaxed text-charcoal-muted">
-            Exports are decrypted in this browser.
-          </p>
-
-          {exportError ? (
-            <p className="text-[13px] leading-relaxed text-danger" role="alert">
-              {exportError}
-            </p>
-          ) : null}
-        </div>
-      );
-    }
-
-    if (activeSection === "collections") {
-      return (
-        <div className="border-y border-hairline">
-          {tags.length === 0 ? (
-            <p className="py-8 text-[14px] leading-relaxed text-charcoal-muted">
-              No collections yet.
-            </p>
-          ) : (
-            tags.map((item) => (
-              <button
-                key={item.tag}
-                type="button"
-                onClick={() => handleSelectTag(item.tag)}
-                className="group grid w-full grid-cols-1 gap-2 border-b border-hairline py-5 text-left transition-colors hover:bg-[var(--interactive-hover)] sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-8"
-              >
-                <span className="truncate font-serif text-lg text-charcoal">
-                  #{item.tag}
-                </span>
-                <span className="text-xs text-muted-gray">
-                  {item.count} {item.count === 1 ? "entry" : "entries"}
-                </span>
-                <span className="inline-flex items-center gap-2 text-[13px] font-medium text-sage-dark">
-                  Browse entries
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </button>
-            ))
-          )}
-          <div className="py-5">
-            <TextAction onClick={() => handleSelectTag("")}>
-              Browse all entries
-            </TextAction>
-          </div>
-        </div>
-      );
-    }
-
-    if (activeSection === "sessions") {
-      return (
-        <div className="space-y-6">
-          <div className="divide-y divide-hairline border-y border-hairline">
-            <SettingRow
-              label="Current session"
-              value="This device"
-              detail={`${session.browser} · ${session.platform}`}
-            />
-            <SettingRow label="Signed in as" value={email} />
-          </div>
-
-          <div className="border-t border-hairline pt-6">
-            <TextAction onClick={handleLogout}>Sign out</TextAction>
-          </div>
-        </div>
-      );
-    }
-
-    if (activeSection === "danger") {
-      return (
-        <section className="max-w-3xl rounded-lg border-l border-danger/40 pl-6">
-          <h3 className="font-serif text-2xl tracking-tight text-danger">
-            Delete account
-          </h3>
-          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-charcoal">
-            This permanently removes your account and every journal entry. It
-            cannot be undone.
-          </p>
-          <p className="mt-2 text-[13px] leading-relaxed text-charcoal-muted">
-            Export anything you want to keep first.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setDeleteError("");
-              setDeleteDialogOpen(true);
-            }}
-            className="mt-6 inline-flex items-center gap-2 border-b border-danger/60 pb-1 text-[13px] font-medium text-danger transition-colors hover:border-danger hover:text-charcoal"
-          >
-            <Trash2 className="h-4 w-4" />
-            Delete account
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </section>
-      );
-    }
-
-    return (
-      <div className="space-y-6">
-        <div className="divide-y divide-hairline border-y border-hairline">
-          <SettingRow label="Display name" value={displayName} />
-          <SettingRow label="Email address" value={email} />
-          <SettingRow
-            label="Email verification"
-            value={verified ? "Verified" : "Not verified"}
-            action={
-              verified ? null : (
-                <TextAction
-                  onClick={handleResendVerification}
-                  disabled={resendingVerification}
-                >
-                  {resendingVerification
-                    ? "Sending…"
-                    : "Resend verification email"}
-                </TextAction>
-              )
-            }
-          />
-          <SettingRow label="Account created" value={memberSince} />
-          <SettingRow label="Sign-in method" value="Email and password" />
-        </div>
-
-        {verificationError ? (
-          <p className="text-[13px] leading-relaxed text-danger" role="alert">
-            {verificationError}
-          </p>
-        ) : null}
-        {verificationNotice ? (
-          <p className="text-[13px] leading-relaxed text-sage-dark" role="status">
-            {verificationNotice}
-          </p>
-        ) : null}
-
-      </div>
-    );
-  };
-
   return (
     <PageTransition variant="fade">
       <div className="profile-shell min-h-screen bg-ivory text-charcoal">
@@ -859,37 +524,40 @@ export default function ProfilePage() {
                 blur={false}
                 className="max-w-3xl"
               >
-                <span className="eyebrow">Account & preferences</span>
+                <span className="eyebrow">Account</span>
                 <h1 className="mt-3 font-serif text-4xl leading-[1.08] tracking-tight text-charcoal sm:text-5xl">
-                  Profile
+                  Your account, at a glance.
                 </h1>
                 <p className="mt-4 text-[14px] leading-relaxed text-charcoal-muted">
-                  Manage your identity, journal data and privacy.
+                  Profile, privacy and journal access — all in one quiet place.
                 </p>
               </Reveal>
 
               <Reveal
                 as="section"
-                variant="down"
-                y={16}
-                delay={0.06}
+                variant="up"
+                y={14}
+                delay={0.04}
                 blur={false}
-                className="mt-10 border-y border-hairline py-8 sm:py-10"
+                className="mt-12 border-b border-hairline pb-10"
               >
-                <div className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between">
-                  <div className="flex min-w-0 items-start gap-5 sm:gap-6">
-                    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-sage/35 bg-sage-subtle/60 font-serif text-3xl text-sage-dark sm:h-20 sm:w-20 sm:text-4xl">
+                <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-5">
+                    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-sage-subtle/70 font-serif text-3xl text-sage-dark">
                       {initial}
                     </span>
                     <div className="min-w-0">
                       <h2 className="truncate font-serif text-3xl tracking-tight text-charcoal sm:text-4xl">
                         {displayName}
                       </h2>
-                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-charcoal-muted">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-charcoal-muted">
                         <span className="truncate">{email}</span>
-                        <span className="hidden h-3 w-px bg-hairline sm:block" />
-                        <span className={verified ? "text-sage-dark" : ""}>
-                          {verified ? "Email verified" : "Email not verified"}
+                        <span
+                          className={`text-[11px] ${
+                            verified ? "text-sage-dark" : "text-muted-gray"
+                          }`}
+                        >
+                          {verified ? "Verified" : "Not verified"}
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-muted-gray">
@@ -898,13 +566,13 @@ export default function ProfilePage() {
                     </div>
                   </div>
 
-                  <dl className="grid grid-cols-1 gap-5 border-t border-hairline pt-6 sm:grid-cols-3 sm:gap-8 xl:min-w-[460px] xl:border-l xl:border-t-0 xl:pl-10 xl:pt-0">
+                  <dl className="grid grid-cols-3 gap-6 sm:min-w-[360px]">
                     {statItems.map((item) => (
                       <div key={item.label}>
                         <dt className="text-[10px] uppercase tracking-wide2 text-muted-gray">
                           {item.label}
                         </dt>
-                        <dd className="stat-number mt-1 font-serif text-2xl text-charcoal sm:text-[28px]">
+                        <dd className="stat-number mt-1 font-serif text-2xl text-charcoal">
                           {item.value}
                         </dd>
                       </div>
@@ -913,63 +581,197 @@ export default function ProfilePage() {
                 </div>
               </Reveal>
 
-              <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(190px,220px)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-16">
-                <SettingsNav
-                  activeSection={activeSection}
-                  onChange={setActiveSection}
-                />
+              <div className="mt-14 grid items-start gap-x-16 gap-y-14 xl:grid-cols-2">
+                <Reveal variant="up" y={16} delay={0.08} blur={false}>
+                  <section>
+                    <SectionHeading
+                      eyebrow="Access"
+                      title="Sign-in & privacy"
+                      description="The essentials for keeping your account yours."
+                    />
 
-                <section className="min-w-0" aria-label={activeMeta.title}>
-                  <div className="mb-8 border-b border-hairline pb-6">
-                    <span className="eyebrow">{activeMeta.label}</span>
-                    <h2 className="mt-2 font-serif text-3xl tracking-tight text-charcoal sm:text-4xl">
-                      {activeMeta.title}
-                    </h2>
-                    <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-charcoal-muted">
-                      {activeMeta.description}
-                    </p>
-                  </div>
+                    <div className="mt-2">
+                      <DetailRow label="Email" value={email} />
+                      <DetailRow
+                        label="Verification"
+                        value={verified ? "Complete" : "Action needed"}
+                        action={
+                          verified ? null : (
+                            <TextAction
+                              onClick={handleResendVerification}
+                              disabled={resendingVerification}
+                            >
+                              {resendingVerification
+                                ? "Sending…"
+                                : "Resend email"}
+                            </TextAction>
+                          )
+                        }
+                      />
+                      <DetailRow label="Sign-in" value="Email and password" />
+                      <DetailRow
+                        label="Password"
+                        value={
+                          passwordOpen ? "Update in progress" : "Configured"
+                        }
+                        action={
+                          passwordOpen ? null : (
+                            <TextAction onClick={() => setPasswordOpen(true)}>
+                              Change
+                            </TextAction>
+                          )
+                        }
+                      />
 
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeSection}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      {renderSection()}
-                    </motion.div>
-                  </AnimatePresence>
-                </section>
+                      {verificationError ? (
+                        <p
+                          className="pt-3 text-[13px] leading-relaxed text-danger"
+                          role="alert"
+                        >
+                          {verificationError}
+                        </p>
+                      ) : null}
+                      {verificationNotice ? (
+                        <p
+                          className="pt-3 text-[13px] leading-relaxed text-sage-dark"
+                          role="status"
+                        >
+                          {verificationNotice}
+                        </p>
+                      ) : null}
+
+                      <AnimatePresence initial={false}>
+                        {passwordOpen ? (
+                          <PasswordForm
+                            form={passwordForm}
+                            error={passwordError}
+                            notice={passwordNotice}
+                            busy={changingPassword}
+                            onChange={handlePasswordChange}
+                            onSubmit={handlePasswordSubmit}
+                            onCancel={closePasswordForm}
+                          />
+                        ) : null}
+                      </AnimatePresence>
+                    </div>
+
+                    <div className="mt-10 border-t border-hairline pt-6">
+                      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+                        <h3 className="font-serif text-xl tracking-tight text-charcoal">
+                          Encryption & recovery
+                        </h3>
+                      </div>
+                      <EncryptionSettings
+                        compact
+                        token={token}
+                        ownerId={getAccountId(user)}
+                        onNotice={setNotice}
+                      />
+                    </div>
+                  </section>
+                </Reveal>
+
+                <Reveal variant="up" y={16} delay={0.14} blur={false}>
+                  <section>
+                    <SectionHeading
+                      eyebrow="Journal"
+                      title="Your writing"
+                      description="Keep a copy of your work, or return to familiar themes."
+                    />
+
+                    <div className="mt-6">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenExport("pdf", "all")}
+                        className="group inline-flex items-center gap-2.5 rounded-full bg-sage-deep px-5 py-2.5 text-[13px] font-medium text-ivory transition-colors hover:bg-sage-dark"
+                      >
+                        Export your journal
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                      <p className="mt-4 max-w-md text-[13px] leading-relaxed text-charcoal-muted">
+                        JSON, Markdown or styled PDF. Exports are decrypted in
+                        this browser.
+                      </p>
+                      {exportError ? (
+                        <p
+                          className="mt-3 text-[13px] leading-relaxed text-danger"
+                          role="alert"
+                        >
+                          {exportError}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="mt-10 border-t border-hairline pt-6">
+                      <h3 className="font-serif text-xl tracking-tight text-charcoal">
+                        Collections
+                      </h3>
+                      {tags.length === 0 ? (
+                        <p className="mt-4 text-[13px] leading-relaxed text-charcoal-muted">
+                          No collections yet. Add tags to an entry to start
+                          grouping your writing.
+                        </p>
+                      ) : (
+                        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                          {tags.slice(0, 8).map((item) => (
+                            <button
+                              key={item.tag}
+                              type="button"
+                              onClick={() => handleSelectTag(item.tag)}
+                              className="border-b border-hairline pb-0.5 text-[13px] text-sage-dark transition-colors hover:border-sage/60"
+                            >
+                              #{item.tag}
+                              <span className="ml-1.5 text-[11px] text-muted-gray">
+                                {item.count}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-5">
+                        <TextAction onClick={() => handleSelectTag("")}>
+                          Browse all entries
+                        </TextAction>
+                      </div>
+                    </div>
+
+                    <div className="mt-10 border-t border-hairline pt-6">
+                      <h3 className="font-serif text-xl tracking-tight text-charcoal">
+                        This device
+                      </h3>
+                      <div className="mt-4">
+                        <DetailRow
+                          label="Browser"
+                          value={`${session.browser} · ${session.platform}`}
+                        />
+                        <DetailRow label="Signed in" value={email} />
+                      </div>
+                      <div className="mt-5 flex flex-wrap items-center gap-3">
+                        <TextAction onClick={handleLogout}>Sign out</TextAction>
+                        <TextAction
+                          danger
+                          onClick={() => {
+                            setDeleteError("");
+                            setDeleteDialogOpen(true);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete account
+                        </TextAction>
+                      </div>
+                      <p className="mt-5 text-[12px] text-muted-gray">
+                        <Link
+                          to="/privacy"
+                          className="border-b border-hairline pb-0.5 transition-colors hover:border-sage/60 hover:text-sage-dark"
+                        >
+                          How your data is handled
+                        </Link>
+                      </p>
+                    </div>
+                  </section>
+                </Reveal>
               </div>
 
-              <footer className="mt-14 flex flex-col gap-4 border-t border-hairline pt-6 text-xs text-muted-gray sm:flex-row sm:items-center sm:justify-between">
-                <span className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-                  Account details and journal data stay private to you.
-                </span>
-                <div className="flex items-center gap-5">
-                  <Link
-                    to="/dashboard"
-                    className="transition-colors hover:text-charcoal"
-                  >
-                    Dashboard
-                  </Link>
-                  <Link
-                    to="/journal"
-                    className="transition-colors hover:text-charcoal"
-                  >
-                    My Journal
-                  </Link>
-                  <Link
-                    to="/insights"
-                    className="transition-colors hover:text-charcoal"
-                  >
-                    Insights
-                  </Link>
-                </div>
-              </footer>
             </div>
           </main>
         </div>
@@ -1006,6 +808,7 @@ export default function ProfilePage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.28, ease: easing }}
               className="fixed bottom-6 right-6 z-[70] flex items-center gap-3 border border-hairline border-l-sage bg-paper px-5 py-3 text-[13px] text-charcoal shadow-paper-lg"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0 text-sage-dark" />

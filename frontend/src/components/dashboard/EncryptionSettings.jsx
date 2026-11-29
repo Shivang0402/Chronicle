@@ -13,39 +13,53 @@ const emptyPassphraseForm = { current: "", next: "", confirm: "" };
 
 function SettingsRow({ label, value, detail, action }) {
   return (
-    <div className="grid gap-2 py-5 sm:grid-cols-[minmax(150px,0.32fr)_minmax(0,1fr)] sm:gap-8">
-      <div>
-        <p className="text-[13px] font-medium text-charcoal">{label}</p>
+    <div className="grid gap-2 py-4 sm:grid-cols-[minmax(120px,0.28fr)_minmax(0,1fr)] sm:gap-8">
+      <div className="flex items-center gap-2 text-[10px] uppercase tracking-wide2 text-muted-gray">
+        <span className="h-px w-3 shrink-0 bg-sage/60" />
+        <span>{label}</span>
         {detail ? (
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-gray">
-            {detail}
-          </p>
+          <span className="sr-only">{detail}</span>
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="break-words text-[14px] text-charcoal-muted">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <span className="break-words text-[14px] font-medium text-charcoal">
           {value}
         </span>
-        {action}
+        {action ? <div className="shrink-0">{action}</div> : null}
       </div>
     </div>
   );
 }
 
-function TextAction({ children, onClick, disabled = false }) {
+function TextAction({
+  children,
+  onClick,
+  disabled = false,
+  subtle = false,
+  type = "button",
+}) {
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
-      className="border-b border-sage/50 pb-0.5 text-[13px] font-medium text-sage-dark transition-colors hover:border-sage hover:text-charcoal disabled:cursor-wait disabled:opacity-50"
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-wait disabled:opacity-50 ${
+        subtle
+          ? "border-hairline bg-ivory/60 text-muted-gray hover:border-sage/40 hover:text-charcoal"
+          : "border-sage/30 bg-sage-subtle/50 text-sage-dark hover:border-sage/60 hover:bg-sage-subtle"
+      }`}
     >
       {children}
     </button>
   );
 }
 
-export default function EncryptionSettings({ token, ownerId, onNotice }) {
+export default function EncryptionSettings({
+  token,
+  ownerId,
+  onNotice,
+  compact = false,
+}) {
   const [metadata, setMetadata] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -208,16 +222,26 @@ export default function EncryptionSettings({ token, ownerId, onNotice }) {
   const encryptionMetadata = metadata?.metadata;
 
   return (
-    <section className="scroll-mt-24 space-y-8" id="encryption-settings">
-      <div className="border-b border-hairline pb-6">
-        <h3 className="font-serif text-2xl tracking-tight text-charcoal sm:text-[28px]">
-          Encryption & recovery
-        </h3>
-        <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-charcoal-muted">
+    <section
+      className={`scroll-mt-24 ${compact ? "space-y-4" : "space-y-8"}`}
+      id="encryption-settings"
+    >
+      {compact ? (
+        <p className="text-[13px] leading-relaxed text-charcoal-muted">
           New entries are encrypted before they leave this device. Chronicle
           cannot read them or recover your keys.
         </p>
-      </div>
+      ) : (
+        <div className="border-b border-hairline pb-6">
+          <h3 className="font-serif text-2xl tracking-tight text-charcoal sm:text-[28px]">
+            Encryption & recovery
+          </h3>
+          <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-charcoal-muted">
+            New entries are encrypted before they leave this device. Chronicle
+            cannot read them or recover your keys.
+          </p>
+        </div>
+      )}
 
       {loading ? (
         <p className="text-[13px] text-muted-gray" role="status">
@@ -309,13 +333,9 @@ export default function EncryptionSettings({ token, ownerId, onNotice }) {
                       onFocus={(event) => event.target.select()}
                       className="field-input !rounded-lg min-w-0 flex-1 font-mono text-xs"
                     />
-                    <button
-                      type="button"
-                      onClick={copyRecoveryKey}
-                      className="shrink-0 border border-hairline px-5 py-3 text-[13px] font-medium text-charcoal transition-colors hover:border-sage/60 hover:text-sage-dark"
-                    >
+                    <TextAction onClick={copyRecoveryKey} subtle>
                       {copied ? "Copied" : "Copy key"}
-                    </button>
+                    </TextAction>
                   </div>
                   <label className="mt-4 flex items-start gap-3 text-[13px] leading-relaxed text-charcoal-muted">
                     <input
@@ -327,21 +347,15 @@ export default function EncryptionSettings({ token, ownerId, onNotice }) {
                     I saved the new Recovery Key somewhere safe.
                   </label>
                   <div className="mt-5 flex flex-wrap justify-end gap-5">
-                    <button
-                      type="button"
-                      onClick={cancelForms}
-                      className="text-[13px] text-muted-gray transition-colors hover:text-charcoal"
-                    >
+                    <TextAction onClick={cancelForms} subtle>
                       Cancel
-                    </button>
-                    <button
-                      type="button"
+                    </TextAction>
+                    <TextAction
                       disabled={!savedAcknowledged || busy}
                       onClick={saveRecoveryRotation}
-                      className="border-b border-sage/60 pb-0.5 text-[13px] font-medium text-sage-dark transition-colors hover:border-sage hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {busy ? "Saving key…" : "Save new key"}
-                    </button>
+                    </TextAction>
                   </div>
                 </div>
               </motion.div>
@@ -371,13 +385,9 @@ export default function EncryptionSettings({ token, ownerId, onNotice }) {
                           : "Choose a new passphrase with at least 12 characters."}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={cancelForms}
-                      className="shrink-0 text-[13px] text-muted-gray transition-colors hover:text-charcoal"
-                    >
+                    <TextAction onClick={cancelForms} subtle>
                       Cancel
-                    </button>
+                    </TextAction>
                   </div>
 
                   <label className="block">
@@ -425,17 +435,13 @@ export default function EncryptionSettings({ token, ownerId, onNotice }) {
                   ) : null}
 
                   <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="border-b border-sage/60 pb-0.5 text-[13px] font-medium text-sage-dark transition-colors hover:border-sage hover:text-charcoal disabled:cursor-wait disabled:opacity-50"
-                    >
+                    <TextAction type="submit" disabled={busy}>
                       {busy
                         ? "Working…"
                         : rotating
                           ? "Create new Recovery Key"
                           : "Update passphrase"}
-                    </button>
+                    </TextAction>
                   </div>
                 </div>
               </motion.form>
