@@ -70,14 +70,17 @@ export default function ActivityHeatmap({
   startDate = null,
   onSelectDay,
   title = "Writing rhythms",
-  subtitle = "A 12-week archival habit tracker",
+  subtitle = "A 52-week archival habit tracker",
   id = "writing-rhythms",
   lessLabel = "Less",
   moreLabel = "More",
 }) {
   const builtWeeks = buildWeeks(activity, weeks, startDate);
   const gridStyle = {
-    gridTemplateColumns: `repeat(${builtWeeks.length}, 16px)`,
+    gridTemplateColumns: `repeat(${builtWeeks.length}, minmax(0, 1fr))`,
+  };
+  const skeletonStyle = {
+    aspectRatio: `${builtWeeks.length} / 7`,
   };
   const visibleDays = builtWeeks
     .flatMap((week) => week.days)
@@ -122,7 +125,7 @@ export default function ActivityHeatmap({
             {intensityClasses.map((className, index) => (
               <span
                 key={index}
-                className={`h-3 w-3 rounded-[3px] ${className}`}
+                className={`h-2.5 w-2.5 rounded-[2px] ${className}`}
               />
             ))}
             <span>{moreLabel}</span>
@@ -137,17 +140,23 @@ export default function ActivityHeatmap({
       {loading ? (
         <div className="space-y-2">
           <div className="h-3 w-24 animate-pulse rounded bg-hairline/60" />
-          <div className="h-[148px] w-full animate-pulse rounded-lg bg-warm-beige/70" />
+          <div
+            style={skeletonStyle}
+            className="w-full animate-pulse rounded-lg bg-warm-beige/70"
+          />
         </div>
       ) : (
-        <div className="overflow-x-auto pb-1">
-          <div className="w-max">
-            <div className="mb-2 flex pl-8">
-              <div className="grid gap-1.5" style={gridStyle}>
+        <div className="w-full min-w-0 pb-1">
+          <div className="w-full">
+            <div className="mb-2 flex pl-7">
+              <div
+                className="grid w-full min-w-0 gap-[2px] sm:gap-1"
+                style={gridStyle}
+              >
                 {builtWeeks.map((week, index) => (
                   <span
                     key={week.days[0].key}
-                    className="whitespace-nowrap text-[9px] uppercase tracking-wider text-muted-gray"
+                    className="overflow-hidden whitespace-nowrap text-[7px] uppercase text-muted-gray sm:text-[8px] sm:tracking-wider"
                   >
                     {index === 0 ||
                     week.label !== builtWeeks[index - 1].label
@@ -158,13 +167,13 @@ export default function ActivityHeatmap({
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <div className="grid h-[148px] grid-rows-[repeat(7,1fr)] gap-1.5 pr-1 text-[9px] text-muted-gray">
+            <div className="flex min-w-0 gap-2">
+              <div className="grid w-7 shrink-0 self-stretch grid-rows-[repeat(7,minmax(0,1fr))] gap-[2px] pr-1 text-[8px] text-muted-gray sm:gap-1 sm:text-[9px]">
                 {["Mon", "", "Wed", "", "Fri", "", "Sun"].map(
                   (label, index) => (
                     <span
                       key={index}
-                      className="flex h-4 items-center justify-end"
+                      className="flex items-center justify-end"
                     >
                       {label}
                     </span>
@@ -172,11 +181,14 @@ export default function ActivityHeatmap({
                 )}
               </div>
 
-              <div className="grid gap-1.5" style={gridStyle}>
+              <div
+                className="grid w-full min-w-0 gap-[2px] sm:gap-1"
+                style={gridStyle}
+              >
                 {builtWeeks.map((week) => (
                   <div
                     key={week.days[0].key}
-                    className="grid h-[148px] grid-rows-[repeat(7,1fr)] gap-1.5"
+                    className="grid grid-rows-[repeat(7,minmax(0,1fr))] gap-[2px] sm:gap-1"
                   >
                     {week.days.map((day) => {
                       const level = intensity(day);
@@ -195,14 +207,14 @@ export default function ActivityHeatmap({
                         <span
                           key={day.key}
                           title={dayTitle}
-                          className="flex h-4 w-4 items-center justify-center justify-self-center"
+                          className="flex w-full items-center justify-center justify-self-center"
                         >
                           <button
                             type="button"
                             disabled={!interactive}
                             onClick={() => onSelectDay?.(day.key)}
                             aria-label={dayTitle}
-                            className={`h-4 w-4 rounded-[3px] transition-transform ${intensityClasses[level]} ${
+                            className={`aspect-square h-auto w-full rounded-[2px] transition-transform ${intensityClasses[level]} ${
                               day.today
                                 ? "ring-1 ring-sage ring-offset-1 ring-offset-paper"
                                 : ""
