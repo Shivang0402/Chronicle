@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import { e2eeApi } from "../../lib/api";
 import { getEncryptionKey } from "../../lib/cryptoSession.js";
 import {
-  changePassphrase as rewrapPassphrase,
   createRecoveryKey,
   createRecoveryWrap,
+  resetPassphraseWithRecoveryKey,
   unlockWithPassphrase,
 } from "../../lib/keyManager.js";
 
-const emptyPassphraseForm = { current: "", next: "", confirm: "" };
+const emptyPassphraseForm = { current: "", recovery: "", next: "", confirm: "" };
 
 function SettingsRow({ label, value, detail, action }) {
   return (
@@ -95,7 +95,7 @@ export default function EncryptionSettings({
   const updateForm = (event) =>
     setForm((value) => ({ ...value, [event.target.name]: event.target.value }));
 
-  const saveMetadata = async (nextMetadata) => {
+  const saveMetadata = async (nextMetadata, reason) => {
     const result = await e2eeApi.updateMetadata(
       {
         passphraseWrap: nextMetadata.passphraseWrap,
@@ -103,43 +103,51 @@ export default function EncryptionSettings({
       },
       nextMetadata.revision,
       token,
+      reason,
     );
     setMetadata(result);
     return result;
   };
 
-  const changePassphrase = async (event) => {
+  const resetPassphrase = async (event) => {
     event.preventDefault();
     setError("");
     setNotice("");
+    if (!form.recovery.trim())
+      return setError("Enter your Recovery Key to reset the passphrase.");
     if (form.next.length < 12)
       return setError("Choose an encryption passphrase with at least 12 characters.");
     if (form.next !== form.confirm)
       return setError("The new passphrases do not match.");
-    if (form.current === form.next)
-      return setError("Choose a different passphrase.");
-    if (!metadata?.metadata || !getEncryptionKey(ownerId))
-      return setError("Unlock your Chronicle before changing its encryption settings.");
+    if (!metadata?.metadata)
+      return setError("Encryption settings are unavailable. Reload and try again.");
     setBusy(true);
     try {
-      const updatedMetadata = await rewrapPassphrase(
-        form.current,
+      const updatedMetadata = await resetPassphraseWithRecoveryKey(
+        form.recovery.trim(),
         form.next,
         ownerId,
         metadata.metadata,
       );
-      await saveMetadata({ ...updatedMetadata, revision: metadata.metadata.revision });
+      await saveMetadata(
+        { ...updatedMetadata, revision: metadata.metadata.revision },
+        "passphrase-reset",
+      );
       setForm(emptyPassphraseForm);
       setPassphraseOpen(false);
-      const message = "Encryption passphrase updated.";
+      const message = "Encryption passphrase reset. Use this passphrase on all your devices.";
       setNotice(message);
       onNotice?.(message);
     } catch (failure) {
-      setError(
-        failure?.status === 409
-          ? "Encryption settings changed in another session. Reload the page and try again."
-          : failure?.message || "Could not change the encryption passphrase.",
-      );
+      if (failure?.status === 403) {
+        setError("A new passphrase requires your Recovery Key.");
+      } else if (failure?.status === 409) {
+        setError("Encryption settings changed in another session. Reload the page and try again.");
+      } else if (failure?.message === "Unable to unlock Master Key") {
+        setError("That Recovery Key could not reset the passphrase.");
+      } else {
+        setError(failure?.message || "Could not reset the encryption passphrase.");
+      }
     } finally {
       setBusy(false);
     }
@@ -268,6 +276,7 @@ export default function EncryptionSettings({
               action={
                 !passphraseOpen && !rotating ? (
                   <TextAction
+                    disabled={!encryptionMetadata?.recoveryWrap}
                     onClick={() => {
                       setPassphraseOpen(true);
                       setRotating(false);
@@ -275,7 +284,7 @@ export default function EncryptionSettings({
                       setError("");
                     }}
                   >
-                    Change passphrase
+                    Reset with Recovery Key
                   </TextAction>
                 ) : null
               }
@@ -305,7 +314,7 @@ export default function EncryptionSettings({
           </div>
 
           <p className="rounded-lg border-l border-sage/50 pl-5 text-[13px] leading-relaxed text-charcoal-muted">
-            Keep your Recovery Key offline. Chronicle cannot recover it for you.
+            One passphrase unlocks this Chronicle on every device. A new one can only be set with your Recovery Key. Keep your Recovery Key offline. Chronicle cannot recover it for you.
           </p>
 
           <AnimatePresence initial={false}>
@@ -366,7 +375,7 @@ export default function EncryptionSettings({
             {(passphraseOpen || rotating) && !recoveryDraft ? (
               <motion.form
                 key="encryption-form"
-                onSubmit={rotating ? prepareRecoveryRotation : changePassphrase}
+                onSubmit={rotating ? prepareRecoveryRotation : resetPassphrase}
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
@@ -377,12 +386,12 @@ export default function EncryptionSettings({
                   <div className="flex items-start justify-between gap-6">
                     <div>
                       <h4 className="font-serif text-xl tracking-tight text-charcoal">
-                        {rotating ? "Create a replacement Recovery Key" : "Change encryption passphrase"}
+                        {rotating ? "Create a replacement Recovery Key" : "Reset encryption passphrase"}
                       </h4>
                       <p className="mt-2 text-[13px] leading-relaxed text-charcoal-muted">
                         {rotating
                           ? "Confirm your passphrase to create a new key."
-                          : "Choose a new passphrase with at least 12 characters."}
+                          : "Enter your Recovery Key and choose a new passphrase. Existing entries stay readable after you use it on every device."}
                       </p>
                     </div>
                     <TextAction onClick={cancelForms} subtle>
@@ -390,18 +399,34 @@ export default function EncryptionSettings({
                     </TextAction>
                   </div>
 
-                  <label className="block">
-                    <span className="field-label">Current encryption passphrase</span>
-                    <input
-                      required
-                      type="password"
-                      autoComplete="current-password"
-                      name="current"
-                      value={form.current}
-                      onChange={updateForm}
-                      className="field-input !rounded-lg"
-                    />
-                  </label>
+                  {rotating ? (
+                    <label className="block">
+                      <span className="field-label">Current encryption passphrase</span>
+                      <input
+                        required
+                        type="password"
+                        autoComplete="current-password"
+                        name="current"
+                        value={form.current}
+                        onChange={updateForm}
+                        className="field-input !rounded-lg"
+                      />
+                    </label>
+                  ) : (
+                    <label className="block">
+                      <span className="field-label">Recovery Key</span>
+                      <input
+                        required
+                        type="text"
+                        autoComplete="off"
+                        name="recovery"
+                        value={form.recovery}
+                        onChange={updateForm}
+                        placeholder="43-character Recovery Key"
+                        className="field-input !rounded-lg font-mono text-xs"
+                      />
+                    </label>
+                  )}
 
                   {!rotating ? (
                     <div className="grid gap-5 sm:grid-cols-2">
@@ -440,7 +465,7 @@ export default function EncryptionSettings({
                         ? "Working…"
                         : rotating
                           ? "Create new Recovery Key"
-                          : "Update passphrase"}
+                          : "Reset passphrase"}
                     </TextAction>
                   </div>
                 </div>

@@ -144,10 +144,14 @@ export const e2eeApi = {
   setInitialMetadata: (metadata, token) =>
     request("/e2ee/metadata", { method: "POST", body: metadata, token }),
 
-  updateMetadata: (metadata, expectedRevision, token) =>
+  updateMetadata: (metadata, expectedRevision, token, reason) =>
     request("/e2ee/metadata", {
       method: "PUT",
-      body: { ...metadata, expectedRevision },
+      body: {
+        ...metadata,
+        expectedRevision,
+        ...(reason ? { reason } : {}),
+      },
       token,
     }),
 };

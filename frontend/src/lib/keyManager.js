@@ -212,14 +212,13 @@ export async function unlockWithRecoveryKey(recoveryKey, ownerId, envelope, { ex
   }
 }
 
-/** Rewrap the same Master Key; the recovery wrap remains unchanged. */
-export async function changePassphrase(oldPassphrase, newPassphrase, ownerId, keyMetadata) {
+export async function resetPassphraseWithRecoveryKey(recoveryKey, newPassphrase, ownerId, keyMetadata) {
   if (!keyMetadata?.recoveryWrap) throw new TypeError("Recovery Key wrap is required");
 
-  const oldMasterKey = await unlockWithPassphrase(oldPassphrase, ownerId, keyMetadata.passphraseWrap, { extractable: true });
-  const passphraseWrap = await createPassphraseWrap(oldMasterKey, newPassphrase, ownerId);
+  const recoveryMasterKey = await unlockWithRecoveryKey(recoveryKey, ownerId, keyMetadata.recoveryWrap, { extractable: true });
+  const passphraseWrap = await createPassphraseWrap(recoveryMasterKey, newPassphrase, ownerId);
   const newMasterKey = await unlockWithPassphrase(newPassphrase, ownerId, passphraseWrap, { extractable: true });
-  if (!(await verifySameMasterKey(oldMasterKey, newMasterKey))) {
+  if (!(await verifySameMasterKey(recoveryMasterKey, newMasterKey))) {
     throw new Error("New passphrase wrap did not verify");
   }
 

@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fromBase64Url, randomBytes, toBase64Url, utf8Decode, utf8Encode } from "./crypto.utils.js";
 import {
-  changePassphrase,
   createMasterKey,
   createPassphraseWrap,
   createRecoveryKey,
   createRecoveryWrap,
   createWorkingMasterKey,
+  resetPassphraseWithRecoveryKey,
   unlockWithPassphrase,
   unlockWithRecoveryKey,
 } from "./keyManager.js";
@@ -53,14 +53,17 @@ test("passphrase and Recovery Key wraps unlock the same Master Key", async () =>
   await assert.rejects(unlockWithRecoveryKey(createRecoveryKey(), context.ownerId, recoveryWrap));
 });
 
-test("passphrase change keeps the same Master Key and preserves recovery access", async () => {
+test("passphrase reset requires the Recovery Key and keeps the same Master Key", async () => {
   const setupKey = await createMasterKey();
   const recoveryKey = createRecoveryKey();
   const keyMetadata = {
     passphraseWrap: await createPassphraseWrap(setupKey, "old passphrase", context.ownerId),
     recoveryWrap: await createRecoveryWrap(setupKey, recoveryKey, context.ownerId),
   };
-  const updated = await changePassphrase("old passphrase", "new passphrase", context.ownerId, keyMetadata);
+  await assert.rejects(
+    resetPassphraseWithRecoveryKey(createRecoveryKey(), "new passphrase", context.ownerId, keyMetadata),
+  );
+  const updated = await resetPassphraseWithRecoveryKey(recoveryKey, "new passphrase", context.ownerId, keyMetadata);
 
   assert.strictEqual(updated.recoveryWrap, keyMetadata.recoveryWrap);
   await assert.rejects(unlockWithPassphrase("old passphrase", context.ownerId, updated.passphraseWrap));

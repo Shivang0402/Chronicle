@@ -117,7 +117,7 @@ export default function EncryptionGate({ children }) {
         setDraft(null);
         setMetadata(undefined);
         setReloadKey((value) => value + 1);
-        setError("Encryption is already set up for this account. Enter its passphrase to unlock this device.");
+        setError("Encryption is already set up for this account. Enter its passphrase or Recovery Key to unlock this device.");
         return;
       }
       setError(failure?.message || "Could not save encryption settings.");
@@ -199,6 +199,9 @@ export default function EncryptionGate({ children }) {
           </div>
         ) : configured ? (
           <form onSubmit={unlock} className="space-y-4">
+            <p className="text-xs leading-relaxed text-charcoal-muted">
+              Use the passphrase created for this Chronicle. If it was reset on another device, use the new passphrase or switch to your Recovery Key.
+            </p>
             <div className="flex gap-2 rounded-xl bg-warm-beige/60 p-1">
               <button type="button" onClick={() => setMode("passphrase")} className={`flex-1 rounded-lg px-3 py-2 text-xs ${mode === "passphrase" ? "bg-paper text-charcoal shadow-sm" : "text-muted-gray"}`}>Passphrase</button>
               <button type="button" onClick={() => setMode("recovery")} className={`flex-1 rounded-lg px-3 py-2 text-xs ${mode === "recovery" ? "bg-paper text-charcoal shadow-sm" : "text-muted-gray"}`}>Recovery Key</button>
@@ -220,6 +223,7 @@ export default function EncryptionGate({ children }) {
                 <li>Entry title, text, mood, tags, and word count will be encrypted in your browser. Entry dates remain visible.</li>
                 <li>Existing entries and previously uploaded images are not migrated. New images in encrypted entries are encrypted before upload.</li>
                 <li>Server search, insights, and exports do not yet process encrypted entries.</li>
+                <li>This is the only passphrase for your account. Replacing it later requires your Recovery Key.</li>
                 <li>If you lose both your passphrase and Recovery Key, encrypted entries cannot be recovered.</li>
               </ul>
             </div>

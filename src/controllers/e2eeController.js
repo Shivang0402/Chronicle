@@ -54,6 +54,16 @@ const validateMetadata = (body) => {
   return validateEnvelope(body.recoveryWrap);
 };
 
+const hasUpdateShape = (body) =>
+  hasExactKeys(body, ["expectedRevision", "passphraseWrap", "recoveryWrap"]) ||
+  (hasExactKeys(body, ["expectedRevision", "passphraseWrap", "recoveryWrap", "reason"]) &&
+    body.reason === "passphrase-reset");
+
+const samePassphraseWrap = (current, next) =>
+  current?.kdf?.salt === next?.kdf?.salt &&
+  current?.masterKey?.iv === next?.masterKey?.iv &&
+  current?.masterKey?.ciphertext === next?.masterKey?.ciphertext;
+
 const getOwnerId = (req) => {
   const ownerId = req.user?.id;
   return mongoose.isValidObjectId(ownerId) ? ownerId : null;
@@ -99,7 +109,7 @@ const updateMetadata = async (req, res) => {
   const ownerId = getOwnerId(req);
   if (!ownerId) return res.status(401).json({ message: "Authentication required" });
   if (
-    !hasExactKeys(req.body, ["expectedRevision", "passphraseWrap", "recoveryWrap"]) ||
+    !hasUpdateShape(req.body) ||
     !Number.isSafeInteger(req.body.expectedRevision) ||
     req.body.expectedRevision < 1 ||
     req.body.expectedRevision >= Number.MAX_SAFE_INTEGER ||
@@ -109,6 +119,17 @@ const updateMetadata = async (req, res) => {
   }
 
   try {
+    const existing = await User.findById(ownerId).select("e2eeMetadata").lean();
+    if (!existing?.e2eeMetadata) {
+      return res.status(409).json({ message: "Encryption is not configured" });
+    }
+    if (
+      !samePassphraseWrap(existing.e2eeMetadata.passphraseWrap, req.body.passphraseWrap) &&
+      req.body.reason !== "passphrase-reset"
+    ) {
+      return res.status(403).json({ message: "A new passphrase requires the Recovery Key" });
+    }
+
     const revision = req.body.expectedRevision + 1;
     const user = await User.findOneAndUpdate(
       { _id: ownerId, "e2eeMetadata.revision": req.body.expectedRevision },
