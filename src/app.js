@@ -6,6 +6,7 @@ const authRoutes = require("./routes/authRoute");
 const chronicleRoutes = require("./routes/chronicleRoutes");
 const uploadRoutes = require("./routes/uploadRoute");
 const e2eeRoutes = require("./routes/e2eeRoutes");
+const avatarRoutes = require("./routes/avatarRoute");
 const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 const allowedOrigins = new Set(
   clientUrl
@@ -46,6 +47,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/chronicle", chronicleRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/e2ee", e2eeRoutes);
+app.use("/api/avatar", avatarRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
