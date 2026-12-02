@@ -5,7 +5,7 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-const productionUrl = "https://chronicle-jet-ten.vercel.app";
+const productionUrl = "https://www.writechronicle.online";
 
 const isLocalUrl = (value) =>
   /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?(\/|$)/i.test(value);

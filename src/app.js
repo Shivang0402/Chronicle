@@ -6,7 +6,36 @@ const authRoutes = require("./routes/authRoute");
 const chronicleRoutes = require("./routes/chronicleRoutes");
 const uploadRoutes = require("./routes/uploadRoute");
 const e2eeRoutes = require("./routes/e2eeRoutes");
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+const allowedOrigins = new Set(
+  clientUrl
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+);
+
+for (const origin of [...allowedOrigins]) {
+  try {
+    const url = new URL(origin);
+    if (url.hostname.startsWith("www.")) {
+      allowedOrigins.add(`${url.protocol}//${url.hostname.slice(4)}`);
+    } else if (
+      !url.hostname.includes("localhost") &&
+      !url.hostname.includes("127.0.0.1")
+    ) {
+      allowedOrigins.add(`${url.protocol}//www.${url.hostname}`);
+    }
+  } catch {}
+}
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      return callback(new Error("Not allowed by CORS"));
+    },
+  }),
+);
 app.use(express.json({ limit: "400kb" }));
 
 app.get("/api/health", (req, res) => {

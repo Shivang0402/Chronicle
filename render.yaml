@@ -14,7 +14,7 @@ services:
       - key: MONGO_URI
         sync: false
       - key: CLIENT_URL
-        value: https://chronicle-jet-ten.vercel.app
+        value: https://www.writechronicle.online
       - key: RESEND_API_KEY
         sync: false
       - key: RESEND_FROM

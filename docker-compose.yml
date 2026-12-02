@@ -24,8 +24,8 @@ services:
       NODE_ENV: production
       PORT: 4444
       MONGO_URI: mongodb://mongo:27017/chronicle
-      CLIENT_URL: ${PUBLIC_CLIENT_URL:-http://localhost:8080}
-      APP_URL: ${PUBLIC_CLIENT_URL:-http://localhost:8080}
+      CLIENT_URL: ${PUBLIC_CLIENT_URL:-https://www.writechronicle.online}
+      APP_URL: ${PUBLIC_CLIENT_URL:-https://www.writechronicle.online}
     depends_on:
       mongo:
         condition: service_healthy
