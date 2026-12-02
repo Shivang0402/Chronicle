@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+﻿import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -100,7 +100,7 @@ export default function AuthPage() {
     setResendNotice("");
 
     if (registerForm.password.length < 8) {
-      setError("Your passwords needs to be at least 8 characters.");
+      setError("Your password needs to be at least 8 characters.");
       return;
     }
 
@@ -359,7 +359,7 @@ export default function AuthPage() {
                         password: event.target.value,
                       }))
                     }
-                    placeholder="••••••••••••"
+                    placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                     className="field-input px-10"
                   />
                   <button
@@ -393,7 +393,7 @@ export default function AuthPage() {
                   Keep me signed in on this device
                 </label>
                 <span className="hidden text-[9px] uppercase tracking-wider text-muted-gray sm:block">
-                  Session • 7 days
+                  Session â€¢ 7 days
                 </span>
               </div>
 
@@ -531,7 +531,7 @@ export default function AuthPage() {
                           confirmPassword: event.target.value,
                         }))
                       }
-                      placeholder="Repeat passphrase"
+                      placeholder="Repeat password"
                       className="field-input pl-10"
                     />
                   </div>

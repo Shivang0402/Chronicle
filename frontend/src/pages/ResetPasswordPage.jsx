@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+﻿import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -26,7 +26,7 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
-  useDocumentTitle("Set a new passphrase");
+  useDocumentTitle("Set a new password");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -38,12 +38,12 @@ export default function ResetPasswordPage() {
     }
 
     if (form.password.length < 8) {
-      setError("Your new passphrase needs at least 8 characters.");
+      setError("Your new password needs at least 8 characters.");
       return;
     }
 
     if (form.password !== form.confirmPassword) {
-      setError("The passphrases do not match yet.");
+      setError("The passwords do not match yet.");
       return;
     }
 
@@ -55,7 +55,7 @@ export default function ResetPasswordPage() {
     } catch (submitError) {
       setError(
         submitError?.message ||
-          "Could not reset your passphrase. The link may have expired.",
+          "Could not reset your password. The link may have expired.",
       );
     } finally {
       setLoading(false);
@@ -102,12 +102,12 @@ export default function ResetPasswordPage() {
             <div className="mb-7 grid h-14 w-14 place-items-center rounded-2xl bg-sage-subtle text-sage-deep">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <span className="eyebrow mb-3 block">Passphrase renewed</span>
+            <span className="eyebrow mb-3 block">Password renewed</span>
             <h1 className="font-serif text-4xl tracking-tight text-charcoal">
               Your journal is safe.
             </h1>
             <p className="mt-4 text-[15px] leading-relaxed text-charcoal-muted">
-              Your passphrase has been changed. Sign in with your new
+              Your password has been changed. Sign in with your new
               credentials to return to your private desk.
             </p>
             <Link to="/auth" className="btn-primary mt-8 w-full">
@@ -128,7 +128,7 @@ export default function ResetPasswordPage() {
               onMount
               as="h1"
               className="font-serif text-3xl leading-tight tracking-tight text-charcoal sm:text-[40px]"
-              parts={[{ text: "Set a new passphrase." }]}
+              parts={[{ text: "Set a new password." }]}
             />
             <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
               Choose something memorable and private. At least 8 characters,
@@ -138,7 +138,7 @@ export default function ResetPasswordPage() {
             <form onSubmit={handleSubmit} className="mt-7 space-y-4" noValidate>
               <div>
                 <label className="field-label" htmlFor="new-password">
-                  New Passphrase
+                  New password
                 </label>
                 <div className="relative flex items-center">
                   <KeyRound className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-gray" />
@@ -175,7 +175,7 @@ export default function ResetPasswordPage() {
 
               <div>
                 <label className="field-label" htmlFor="confirm-password">
-                  Confirm Passphrase
+                  Confirm password
                 </label>
                 <div className="relative flex items-center">
                   <KeyRound className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-gray" />
@@ -191,7 +191,7 @@ export default function ResetPasswordPage() {
                         confirmPassword: event.target.value,
                       }))
                     }
-                    placeholder="Repeat passphrase"
+                    placeholder="Repeat password"
                     className="field-input pl-10"
                   />
                 </div>
@@ -224,7 +224,7 @@ export default function ResetPasswordPage() {
                 ) : (
                   <KeyRound className="h-4 w-4" />
                 )}
-                {loading ? "Updating your key..." : "Save new passphrase"}
+                {loading ? "Updating your password..." : "Save new password"}
                 {!loading && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>

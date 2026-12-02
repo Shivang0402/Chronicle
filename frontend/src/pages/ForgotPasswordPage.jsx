@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+﻿import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
 
-  useDocumentTitle("Recover your passphrase");
+  useDocumentTitle("Recover your password");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -104,15 +104,15 @@ export default function ForgotPasswordPage() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
-            <span className="eyebrow mb-3 block">Lost passphrase</span>
+            <span className="eyebrow mb-3 block">Forgot password</span>
             <AnimatedText
               onMount
               as="h1"
               className="font-serif text-3xl leading-tight tracking-tight text-charcoal sm:text-[40px]"
-              parts={[{ text: "Let’s find your way back." }]}
+              parts={[{ text: "Letâ€™s find your way back." }]}
             />
             <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
-              Enter the email attached to your journal. We’ll send a private
+              Enter the email attached to your journal. Weâ€™ll send a private
               reset link, valid for one hour.
             </p>
 
