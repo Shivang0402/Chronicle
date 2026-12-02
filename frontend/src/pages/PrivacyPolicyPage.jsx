@@ -12,73 +12,122 @@ export default function PrivacyPolicyPage() {
     <ContentPage
       eyebrow="Chronicle · Legal"
       title="Privacy Policy"
-      intro='Chronicle respects your privacy. This Privacy Policy explains what information may be collected when you use Chronicle, how it is used, and the choices available to you.'
-      updated="November 10, 2026"
+      intro="Chronicle is built to keep your journal private. This policy explains what we can see, what stays encrypted on your device, and the choices you have over your information."
+      updated="December 2, 2026"
       updatedLabel="Effective date"
     >
       <p className="text-[15px] font-light leading-[1.85] text-charcoal-muted">
         By using Chronicle, you acknowledge the practices described below.
       </p>
 
-      <ContentSection title="1. Information We Collect">
+      <div className="rounded-2xl border border-sage/20 bg-sage-subtle/40 p-6 shadow-paper sm:p-7">
+        <p className="font-serif text-lg leading-snug tracking-tight text-charcoal">
+          Privacy at a glance
+        </p>
+        <ul className="mt-4 space-y-3 text-[14px] font-light leading-relaxed text-charcoal-muted">
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              Your entries are encrypted in your browser before they are sent to
+              us. We never receive your encryption passphrase, Recovery Key, or
+              master key.
+            </span>
+          </li>
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              We cannot read the title, text, mood, tags, word count, or images
+              of encrypted entries.
+            </span>
+          </li>
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              Insights are calculated in your browser, and exports are generated
+              on your device.
+            </span>
+          </li>
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              We do receive the account and limited technical information needed
+              to run Chronicle.
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <ContentSection title="1. What We Collect">
         <p>
-          Depending on the features you use, Chronicle may collect the following
-          information:
+          Depending on how you use Chronicle, we handle the following categories
+          of information:
         </p>
         <ul className="space-y-3">
           <li className={bulletClass}>
             <span className={dotClass} />
             <span>
               <strong className={strongClass}>Account information:</strong> Your
-              name, email address, and authentication-related information when
-              you create an account.
+              name, email address, a hashed form of your account password, your
+              email verification status, and account timestamps.
             </span>
           </li>
           <li className={bulletClass}>
             <span className={dotClass} />
             <span>
-              <strong className={strongClass}>Journal content:</strong> Entries,
-              titles, dates, moods, tags, and other information you choose to
-              save.
+              <strong className={strongClass}>Encryption settings:</strong>{" "}
+              Public salts and wrapped copies of your master key. These values
+              are designed so they cannot be used to decrypt your journal without
+              your passphrase or Recovery Key.
             </span>
           </li>
           <li className={bulletClass}>
             <span className={dotClass} />
             <span>
-              <strong className={strongClass}>Usage information:</strong> Basic
-              information about how the service is used, such as interactions
-              with features or technical events, where collected.
+              <strong className={strongClass}>Encrypted journal content:</strong>{" "}
+              Ciphertext, encryption parameters, the entry date, timestamps, and
+              the approximate size of each entry. The date is stored so your
+              journal can be ordered and displayed; the diary fields themselves
+              remain encrypted.
+            </span>
+          </li>
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              <strong className={strongClass}>Encrypted images:</strong> Images
+              added to encrypted entries are encrypted on your device before
+              upload. We store only the encrypted file and a record linking it to
+              your account.
             </span>
           </li>
           <li className={bulletClass}>
             <span className={dotClass} />
             <span>
               <strong className={strongClass}>Technical information:</strong>{" "}
-              Information such as browser type, device details, IP address, and
-              diagnostic data, where made available through the service or its
-              hosting infrastructure.
+              Information such as IP address, browser and device details, request
+              logs, and error diagnostics, as made available by the service and
+              its hosting providers.
             </span>
           </li>
         </ul>
         <p>
-          We do not ask you to provide personal information beyond what is
-          reasonably necessary to operate the service.
+          <strong className={strongClass}>Older entries:</strong> Entries created
+          before encryption was enabled on an account were not automatically
+          migrated. Those entries may be stored without encryption and are
+          read-only in the app. New entries and new images are encrypted.
         </p>
       </ContentSection>
 
-      <ContentSection title="2. How We Use Your Information">
-        <p>
-          Information collected through Chronicle may be used to:
-        </p>
+      <ContentSection title="2. How We Use Information">
+        <p>We use the information described above to:</p>
         <ul className="space-y-3">
           {[
             "Create and manage your account.",
-            "Store and display your journal entries.",
-            "Provide search, organisation, statistics, and other journaling features.",
-            "Authenticate users and protect accounts.",
-            "Maintain, troubleshoot, and improve the service.",
-            "Respond to support requests and important service-related communications.",
-            "Meet applicable legal obligations.",
+            "Authenticate you and keep your account secure.",
+            "Store and return your encrypted entries and images.",
+            "Send verification and password-reset emails.",
+            "Provide support and respond to your requests.",
+            "Maintain, troubleshoot, and improve the reliability of Chronicle.",
+            "Meet applicable legal and security obligations.",
           ].map((item) => (
             <li key={item} className={bulletClass}>
               <span className={dotClass} />
@@ -87,51 +136,86 @@ export default function PrivacyPolicyPage() {
           ))}
         </ul>
         <p>
-          Your journal content is used to provide the features you request. It
-          is not intended to be public content.
+          We do not use your journal content for advertising or profiling, and we
+          do not sell your personal information. Because encrypted content is
+          unreadable to us, we cannot use it for those purposes even if we wanted
+          to.
         </p>
       </ContentSection>
 
-      <ContentSection title="3. Storage and Security">
+      <ContentSection title="3. How Encryption Works">
         <p>
-          Your account information and journal content are stored using the
-          infrastructure required to operate Chronicle.
+          Chronicle uses end-to-end encryption with AES-256-GCM. Entry titles,
+          text, moods, tags, word counts, and new images are encrypted in your
+          browser before they leave your device.
         </p>
         <p>
-          We use reasonable technical and organisational measures intended to
-          protect information against unauthorised access, alteration,
-          disclosure, or loss.
+          Your encryption passphrase is processed with Argon2id to derive a key
+          that unlocks your master key. The master key is stored only in wrapped
+          form: once protected by your passphrase and once protected by your
+          Recovery Key. The unwrapped keys exist only in your browser.
         </p>
         <p>
-          However, no online service or method of electronic storage can
-          guarantee absolute security.
+          Each encrypted entry is bound to its account, entry ID, and date, so
+          tampering with those values causes decryption to fail. Encrypted images
+          use a unique data key that is itself wrapped by your master key.
         </p>
         <p>
-          <strong className={strongClass}>Important:</strong> Unless a feature
-          explicitly states otherwise, Chronicle should not be considered an
-          end-to-end encrypted service. Information stored on our servers may be
-          technically accessible to authorised service operators or
-          infrastructure systems when necessary to operate, maintain, or
-          troubleshoot the service.
-        </p>
-        <p>
-          We recommend using a strong, unique password and keeping your account
-          credentials confidential.
+          <strong className={strongClass}>Your role:</strong> Choose a strong,
+          unique passphrase and keep your Recovery Key somewhere safe and offline.
+          If you lose both, your encrypted entries cannot be recovered by us or
+          anyone else.
         </p>
       </ContentSection>
 
-      <ContentSection title="4. Sharing of Information">
+      <ContentSection title="4. What We Can and Cannot See">
         <p>
-          We do not intend to sell your personal information or make your private
-          journal entries publicly available.
+          We aim to be precise about the limits of our access:
         </p>
-        <p>Information may be shared only where reasonably necessary:</p>
+        <ul className="space-y-3">
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              <strong className={strongClass}>We can access:</strong> Your account
+              name and email, hashed password, email verification status, entry
+              dates and timestamps, encryption status, ciphertext size, encrypted
+              image records, and limited technical logs.
+            </span>
+          </li>
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              <strong className={strongClass}>We cannot access:</strong> Entry
+              titles, entry text, moods, tags, word counts, image contents, your
+              encryption passphrase, your Recovery Key, or your unwrapped master
+              key.
+            </span>
+          </li>
+          <li className={bulletClass}>
+            <span className={dotClass} />
+            <span>
+              <strong className={strongClass}>Older entries:</strong> Entries
+              saved before encryption was enabled may be readable by the service
+              because they were stored without encryption. They are read-only and
+              are not migrated automatically.
+            </span>
+          </li>
+        </ul>
+      </ContentSection>
+
+      <ContentSection title="5. Sharing of Information">
+        <p>
+          We do not sell your personal information or make your private journal
+          entries publicly available. Information is shared only where reasonably
+          necessary:
+        </p>
         <ul className="space-y-3">
           {[
-            "With service providers that support hosting, database storage, email delivery, or other essential operations.",
-            "When required by applicable law, legal process, or a valid government request.",
+            "With service providers that support hosting, database storage, encrypted image storage, and email delivery.",
+            "When required by applicable law, legal process, or a valid government request. We can only disclose information we actually hold; encrypted content remains unreadable to us.",
             "When necessary to investigate security issues, prevent misuse, or protect the rights and safety of users or the service.",
             "With your direction or consent.",
+            "As part of a merger, acquisition, or transfer of the service, in which case encrypted data remains encrypted.",
           ].map((item) => (
             <li key={item} className={bulletClass}>
               <span className={dotClass} />
@@ -140,30 +224,36 @@ export default function PrivacyPolicyPage() {
           ))}
         </ul>
         <p>
-          Service providers may process information on our behalf under their
-          respective terms and privacy practices.
+          Service providers process information on our behalf under their own
+          terms and privacy practices.
         </p>
       </ContentSection>
 
-      <ContentSection title="5. Data Retention and Deletion">
+      <ContentSection title="6. Storage, Security, and Retention">
         <p>
-          We retain account information and journal content for as long as needed
-          to provide Chronicle and fulfil legitimate operational or legal
-          requirements.
+          Account information and encrypted journal data are stored using the
+          infrastructure required to operate Chronicle. We use transport
+          encryption, provider-level encryption at rest, access controls, and
+          hashed passwords, and we limit access to the data we hold.
         </p>
         <p>
-          If you choose to delete your account, we will take reasonable steps to
-          delete or anonymise associated personal information, subject to
-          technical limitations, backup retention, and applicable legal
-          obligations.
+          We retain account information and journal data for as long as your
+          account is active. If you delete your account, we delete your account
+          record and journal entries. Associated encrypted image files and
+          residual backup copies may persist for a limited period, but they remain
+          encrypted and cannot be read without your keys.
         </p>
         <p>
-          You should export and preserve any journal content you wish to keep
-          before requesting account deletion.
+          Encrypted images that are uploaded but never attached to an entry are
+          removed after 30 days.
+        </p>
+        <p>
+          No online service can guarantee absolute security. Our design reduces
+          exposure by keeping the plaintext of your journal on your devices.
         </p>
       </ContentSection>
 
-      <ContentSection title="6. Your Choices and Rights">
+      <ContentSection title="7. Your Choices and Rights">
         <p>
           Depending on applicable law and the features available, you may be able
           to:
@@ -172,8 +262,9 @@ export default function PrivacyPolicyPage() {
           {[
             "Access and update your account information.",
             "View, edit, or delete your journal entries.",
-            "Export or preserve your journal content using available export features.",
-            "Request deletion of your account and associated personal information.",
+            "Export your journal as PDF, JSON, or Markdown from your browser.",
+            "Reset your encryption passphrase using your Recovery Key.",
+            "Delete your account and associated journal entries.",
             "Contact us with questions or requests concerning your information.",
           ].map((item) => (
             <li key={item} className={bulletClass}>
@@ -183,28 +274,37 @@ export default function PrivacyPolicyPage() {
           ))}
         </ul>
         <p>
-          To make a privacy-related request, contact us using the details below.
+          Because your journal is encrypted on your device, some requests may be
+          limited to the account data we hold. We cannot provide, correct, or
+          restore encrypted content that we cannot read. Please export anything
+          you wish to keep before deleting your account.
         </p>
       </ContentSection>
 
-      <ContentSection title="7. Cookies and Similar Technologies">
+      <ContentSection title="8. Cookies and Local Storage">
         <p>
-          Chronicle or its infrastructure providers may use cookies or similar
-          technologies where necessary for authentication, session management,
-          security, and service functionality.
+          Chronicle does not use advertising cookies or third-party advertising
+          trackers. We use browser storage for essential functionality: your
+          session token (in local storage if you choose to stay signed in,
+          otherwise in session storage), your theme preference, and the in-memory
+          encryption session used to unlock your journal.
         </p>
         <p>
-          If analytics or optional tracking technologies are introduced, this
-          policy should be updated to describe their purpose and any available
-          choices.
+          Clearing your browser storage signs you out and clears the unlocked
+          encryption session, but does not delete your entries. You will need
+          your passphrase or Recovery Key to unlock your journal again.
         </p>
       </ContentSection>
 
-      <ContentSection title="8. Third-Party Services and Links">
+      <ContentSection title="9. Third-Party Services and Links">
         <p>
-          Chronicle may rely on third-party services to operate or provide
-          certain features. Their handling of information is governed by their
-          own privacy policies and terms.
+          Chronicle relies on third-party services for hosting, database storage,
+          encrypted image storage, and email delivery. Their handling of
+          information is governed by their own privacy policies and terms.
+        </p>
+        <p>
+          Encrypted image files are stored with our media provider in encrypted
+          form, so the provider cannot see the original image.
         </p>
         <p>
           We are not responsible for the privacy practices of external websites
@@ -212,25 +312,25 @@ export default function PrivacyPolicyPage() {
         </p>
       </ContentSection>
 
-      <ContentSection title="9. Children's Privacy">
+      <ContentSection title="10. Children's Privacy">
         <p>
-          Chronicle is not intended to be used by children who are not legally
-          permitted to create an account under applicable law. If we become aware
-          that personal information has been collected from a child in violation
-          of applicable requirements, we will take appropriate steps to address
-          it.
+          Chronicle is not intended for children who are not legally permitted to
+          create an account under applicable law. If we become aware that personal
+          information has been collected from a child in violation of applicable
+          requirements, we will take appropriate steps to delete it.
         </p>
       </ContentSection>
 
-      <ContentSection title="10. Changes to This Policy">
+      <ContentSection title="11. Changes to This Policy">
         <p>
           We may update this Privacy Policy as Chronicle evolves or as legal and
           operational requirements change. Updated versions will be published on
-          this page with a revised effective date.
+          this page with a revised effective date. Where changes are significant,
+          we will provide a clearer notice in the app or by email.
         </p>
       </ContentSection>
 
-      <ContentSection title="11. Contact">
+      <ContentSection title="12. Contact">
         <p>
           For questions, concerns, or requests relating to this Privacy Policy,
           contact:
@@ -248,8 +348,9 @@ export default function PrivacyPolicyPage() {
 
       <div className="rounded-2xl border border-sage/20 bg-gradient-to-br from-sage-subtle via-paper to-warm-beige p-6 shadow-paper sm:p-8">
         <p className="font-serif text-lg leading-relaxed tracking-tight text-charcoal">
-          Your journal is personal. We aim to treat the information entrusted to
-          Chronicle with care and responsibility.
+          Your journal is personal. Chronicle is designed so that your words stay
+          yours: encrypted on your device, readable only when you unlock them, and
+          never used to build a profile of you.
         </p>
       </div>
     </ContentPage>

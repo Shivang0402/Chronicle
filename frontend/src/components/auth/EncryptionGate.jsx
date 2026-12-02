@@ -222,7 +222,7 @@ export default function EncryptionGate({ children }) {
               <ul className="list-disc space-y-1 pl-5">
                 <li>Entry title, text, mood, tags, and word count will be encrypted in your browser. Entry dates remain visible.</li>
                 <li>Existing entries and previously uploaded images are not migrated. New images in encrypted entries are encrypted before upload.</li>
-                <li>Server search, insights, and exports do not yet process encrypted entries.</li>
+                <li>Search, insights, and exports run in your browser after you unlock your journal.</li>
                 <li>This is the only passphrase for your account. Replacing it later requires your Recovery Key.</li>
                 <li>If you lose both your passphrase and Recovery Key, encrypted entries cannot be recovered.</li>
               </ul>

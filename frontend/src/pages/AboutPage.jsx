@@ -13,7 +13,11 @@ const principles = [
   },
   {
     title: "A copy you can keep",
-    body: "Your journal can be exported as a print-ready PDF, so the record you build here is not trapped inside the app.",
+    body: "Your journal can be exported as a print-ready PDF, JSON, or Markdown, so the record you build here is not trapped inside the app.",
+  },
+  {
+    title: "Private by design",
+    body: "Entries and new images are encrypted on your device before they reach us. Your keys stay with you, so Chronicle cannot read what you write.",
   },
 ];
 
@@ -24,7 +28,7 @@ export default function AboutPage() {
     <ContentPage
       eyebrow="About Chronicle"
       title="A quiet home for a life in words."
-      intro="Chronicle is a personal journaling space for the moments, ideas, and little details that make up a life. It is built for reflection rather than performance — a place to write honestly, return often, and keep what matters."
+      intro="Chronicle is a private, end-to-end encrypted journaling space for the moments, ideas, and little details that make up a life. It is built for reflection rather than performance — a place to write honestly, return often, and keep what matters."
     >
       <ContentSection title="Why Chronicle exists">
         <p>
@@ -43,10 +47,10 @@ export default function AboutPage() {
       <ContentSection title="What you can do">
         <ul className="space-y-3">
           {[
-            "Write daily entries with a title, date, mood, and tags.",
-            "Search, filter, and revisit the pages you have written.",
-            "See simple statistics and insights drawn from your own journal.",
-            "Export your entries as a print-ready PDF keepsake.",
+            "Write entries that are encrypted on your device before they are saved.",
+            "Search, filter, and revisit the pages you have written after unlocking your journal.",
+            "See statistics and insights computed privately in your browser.",
+            "Export your entries as a print-ready PDF, JSON, or Markdown.",
           ].map((item) => (
             <li key={item} className="flex gap-3">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
@@ -57,7 +61,7 @@ export default function AboutPage() {
       </ContentSection>
 
       <ContentSection title="What guides the design">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           {principles.map((principle) => (
             <div
               key={principle.title}
@@ -76,9 +80,17 @@ export default function AboutPage() {
 
       <ContentSection title="A personal space, not a public one">
         <p>
-          Your journal belongs to your account. Entries are stored so that they
-          can be displayed, searched, and exported for you; they are not
+          Your journal belongs to your account. Entries and new images are
+          encrypted in your browser before they are sent to us, so Chronicle
+          cannot read their contents. They are returned to you only so they can
+          be displayed, searched, and exported on your device; they are not
           published to a public profile or shared with other Chronicle users.
+        </p>
+        <p>
+          Entries created before encryption was enabled were not migrated and
+          remain read-only. New entries and new images are encrypted before they
+          leave your device. If you lose both your passphrase and Recovery Key,
+          encrypted entries cannot be recovered for you.
         </p>
         <p>
           You can read more about how data is handled in our{" "}

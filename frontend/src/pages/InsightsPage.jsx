@@ -176,6 +176,7 @@ const buildClientInsights = (entries, range) => {
   const tagCounts = new Map();
   const allTagCounts = new Map();
   const monthly = range === "year" || range === "all";
+  const weekly = range === "month";
 
   for (const entry of ordered) {
     for (const rawTag of Array.isArray(entry.tags) ? entry.tags : []) {
@@ -196,7 +197,14 @@ const buildClientInsights = (entries, range) => {
 
     if (mood) moodBreakdownByMood.set(mood, (moodBreakdownByMood.get(mood) || 0) + 1);
 
-    const label = monthly ? day.slice(0, 7) : day;
+    let label = day;
+    if (monthly) {
+      label = day.slice(0, 7);
+    } else if (weekly) {
+      const weekStart = new Date(date);
+      weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+      label = dayKey(weekStart);
+    }
     const trend = trendByLabel.get(label) || { label, entries: 0, words: 0 };
     trend.entries += 1;
     trend.words += words;
@@ -296,6 +304,7 @@ const buildTrendSeries = (trend, range, rangeStart, activity) => {
   start.setHours(0, 0, 0, 0);
 
   const monthly = range === "year" || range === "all";
+  const weekly = range === "month";
   const series = [];
 
   if (monthly) {
@@ -308,6 +317,18 @@ const buildTrendSeries = (trend, range, rangeStart, activity) => {
       ).padStart(2, "0")}`;
       series.push(byLabel.get(label) || { label, entries: 0, words: 0 });
       cursor.setMonth(cursor.getMonth() + 1);
+    }
+  } else if (weekly) {
+    const cursor = new Date(start);
+    cursor.setDate(cursor.getDate() - ((cursor.getDay() + 6) % 7));
+
+    const end = new Date(today);
+    end.setDate(end.getDate() - ((end.getDay() + 6) % 7));
+
+    while (cursor <= end) {
+      const label = dayKey(cursor);
+      series.push(byLabel.get(label) || { label, entries: 0, words: 0 });
+      cursor.setDate(cursor.getDate() + 7);
     }
   } else {
     const cursor = new Date(start);
@@ -598,13 +619,13 @@ function TrendChart({
             <div
               role="img"
               aria-label={`Writing volume trend by ${metricLabel}`}
-              className={`mx-auto flex h-52 items-end justify-center ${
+              className={`mx-auto flex h-40 items-end justify-center ${
                 dense ? "gap-1" : "gap-2"
               }`}
               style={{
                 minWidth: `${Math.max(
-                  320,
-                  series.length * (dense ? 15 : 38),
+                  300,
+                  series.length * (dense ? 15 : 32),
                 )}px`,
               }}
             >
@@ -621,7 +642,7 @@ function TrendChart({
                   <div
                     key={`${range}-${metric}-${item.label}`}
                     className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
-                    style={{ maxWidth: dense ? undefined : "72px" }}
+                    style={{ maxWidth: dense ? undefined : "56px" }}
                   >
                     <div className="relative flex w-full flex-1 items-end">
                       <span
@@ -1179,8 +1200,13 @@ export default function InsightsPage() {
                   loading={loading}
                   weeks={heatmapWeeks}
                   startDate={range === "all" ? null : displayRangeStart}
-                  onSelectDay={(date) =>
-                    navigate(`/journal?date=${encodeURIComponent(date)}`)
+                  onSelectDay={
+                    range === "week" || range === "month"
+                      ? undefined
+                      : (date) =>
+                          navigate(
+                            `/journal?date=${encodeURIComponent(date)}`,
+                          )
                   }
                   title="Writing cadence heatmap"
                   subtitle={rangeMeta.heatmapSubtitle}
