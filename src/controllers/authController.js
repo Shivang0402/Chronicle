@@ -21,12 +21,7 @@ const startVerification = async (user) => {
   user.emailVerificationToken = hashToken(token);
   user.emailVerificationExpires = new Date(Date.now() + tokenLifetime);
   await user.save();
-
-  try {
-    await sendVerificationEmail(user, token);
-  } catch (err) {
-    console.error("Verification email could not be sent:", err.message);
-  }
+  await sendVerificationEmail(user, token);
 };
 
 const startPasswordReset = async (user) => {
@@ -34,12 +29,7 @@ const startPasswordReset = async (user) => {
   user.passwordResetToken = hashToken(token);
   user.passwordResetExpires = new Date(Date.now() + resetLifetime);
   await user.save();
-
-  try {
-    await sendPasswordResetEmail(user, token);
-  } catch (err) {
-    console.error("Password reset email could not be sent:", err.message);
-  }
+  await sendPasswordResetEmail(user, token);
 };
 
 const registerUser = async (req, res) => {
@@ -79,7 +69,15 @@ const registerUser = async (req, res) => {
       password: hashedPassword,
     });
 
-    await startVerification(newUser);
+    try {
+      await startVerification(newUser);
+    } catch (err) {
+      console.error("Verification email could not be sent:", err.message);
+      await userModel.deleteOne({ _id: newUser._id });
+      return res.status(503).json({
+        message: "Could not send verification email. Please try again later.",
+      });
+    }
 
     return res.status(201).json({
       message:
@@ -188,7 +186,14 @@ const resendVerification = async (req, res) => {
     });
 
     if (user && !user.isEmailVerified) {
-      await startVerification(user);
+      try {
+        await startVerification(user);
+      } catch (err) {
+        console.error("Verification email could not be sent:", err.message);
+        return res
+          .status(503)
+          .json({ message: "Could not send verification email. Please try again later." });
+      }
     }
 
     return res.status(200).json({ message });
@@ -214,7 +219,14 @@ const forgotPassword = async (req, res) => {
     });
 
     if (user) {
-      await startPasswordReset(user);
+      try {
+        await startPasswordReset(user);
+      } catch (err) {
+        console.error("Password reset email could not be sent:", err.message);
+        return res
+          .status(503)
+          .json({ message: "Could not send password reset email. Please try again later." });
+      }
     }
 
     return res.status(200).json({ message });

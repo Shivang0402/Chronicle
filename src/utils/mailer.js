@@ -68,15 +68,17 @@ const sendMail = async (user, token, path) => {
     return;
   }
 
+  const from = process.env.RESEND_FROM || "Chronicle <onboarding@resend.dev>";
+
   const { error } = await resend.emails.send({
-    from: process.env.RESEND_FROM || "Chronicle <onboarding@resend.dev>",
+    from,
     to: [user.email],
     subject: action.subject,
     text: `Hi ${user.name},\n\n${action.intro.charAt(0).toUpperCase()}${action.intro.slice(1)}\n\n${action.cta}: ${link}\n\n${action.note}\n\nIf you did not request this, ignore this email.`,
     html,
   });
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error.message || "Resend could not send the email");
 };
 
 module.exports = {
