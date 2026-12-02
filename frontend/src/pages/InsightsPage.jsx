@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   AlignLeft,
   BookOpen,
@@ -92,13 +92,16 @@ const getRangeStartForLabel = (range) => {
 
   if (range === "week") {
     const start = new Date(now);
-    start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    start.setDate(now.getDate() - 6);
     start.setHours(0, 0, 0, 0);
     return start;
   }
 
   if (range === "month") {
-    return new Date(now.getFullYear(), now.getMonth(), 1);
+    const start = new Date(now);
+    start.setDate(now.getDate() - 29);
+    start.setHours(0, 0, 0, 0);
+    return start;
   }
 
   if (range === "year") {
@@ -193,9 +196,7 @@ const buildClientInsights = (entries, range) => {
 
     if (mood) moodBreakdownByMood.set(mood, (moodBreakdownByMood.get(mood) || 0) + 1);
 
-    const labelDate = new Date(date);
-    if (!monthly) labelDate.setDate(labelDate.getDate() - ((labelDate.getDay() + 6) % 7));
-    const label = monthly ? day.slice(0, 7) : dayKey(labelDate);
+    const label = monthly ? day.slice(0, 7) : day;
     const trend = trendByLabel.get(label) || { label, entries: 0, words: 0 };
     trend.entries += 1;
     trend.words += words;
@@ -242,14 +243,14 @@ const buildClientInsights = (entries, range) => {
 
 const RANGE_META = {
   week: {
-    label: "This week",
-    phrase: "this week",
-    heatmapSubtitle: "Entries from this week",
+    label: "Last 7 days",
+    phrase: "in the last 7 days",
+    heatmapSubtitle: "Entries from the last 7 days",
   },
   month: {
-    label: "This month",
-    phrase: "this month",
-    heatmapSubtitle: "Entries from this month",
+    label: "Last 30 days",
+    phrase: "in the last 30 days",
+    heatmapSubtitle: "Entries from the last 30 days",
   },
   year: {
     label: "This year",
@@ -310,15 +311,12 @@ const buildTrendSeries = (trend, range, rangeStart, activity) => {
     }
   } else {
     const cursor = new Date(start);
-    cursor.setDate(cursor.getDate() - ((cursor.getDay() + 6) % 7));
-
     const end = new Date(today);
-    end.setDate(end.getDate() - ((end.getDay() + 6) % 7));
 
     while (cursor <= end) {
       const label = dayKey(cursor);
       series.push(byLabel.get(label) || { label, entries: 0, words: 0 });
-      cursor.setDate(cursor.getDate() + 7);
+      cursor.setDate(cursor.getDate() + 1);
     }
   }
 
@@ -521,32 +519,19 @@ function TrendChart({
       )
     : null;
 
-  const width = Math.max(360, series.length * 52);
-  const height = 190;
-  const padding = { top: 20, right: 12, bottom: 26, left: 12 };
-  const innerWidth = width - padding.left - padding.right;
-  const innerHeight = height - padding.top - padding.bottom;
-  const xFor = (index) =>
-    series.length === 1
-      ? padding.left + innerWidth / 2
-      : padding.left + (index / (series.length - 1)) * innerWidth;
-  const yFor = (value) =>
-    padding.top + innerHeight - (value / maxValue) * innerHeight;
-  const points = series.map((item, index) => ({
-    x: xFor(index),
-    y: yFor(item[metric]),
-    item,
-  }));
-  const linePoints = points.map((point) => `${point.x},${point.y}`).join(" ");
-  const areaPath = points.length
-    ? `M ${points[0].x} ${padding.top + innerHeight} L ${points
-        .map((point) => `${point.x} ${point.y}`)
-        .join(" L ")} L ${points[points.length - 1].x} ${
-        padding.top + innerHeight
-      } Z`
-    : "";
-  const labelStep = Math.max(1, Math.ceil(series.length / 12));
+  const labelStep = Math.max(1, Math.ceil(series.length / 8));
   const metricLabel = metric === "words" ? "words" : "entries";
+  const reduce = useReducedMotion();
+  const dense = series.length > 16;
+  const barColors = [
+    CHART_COLORS.sage,
+    CHART_COLORS.soft,
+    CHART_COLORS.sand,
+    CHART_COLORS.stoneLight,
+    CHART_COLORS.deep,
+    CHART_COLORS.stone,
+    CHART_COLORS.pale,
+  ];
 
   return (
     <section className="flex h-full flex-col rounded-2xl border border-hairline bg-paper p-6 shadow-paper transition-shadow duration-300 hover:shadow-paper-lg sm:p-7">
@@ -610,117 +595,70 @@ function TrendChart({
       ) : (
         <div className="flex flex-1 flex-col justify-end">
           <div className="overflow-x-auto pb-1">
-            <div className="mx-auto" style={{ minWidth: `${width}px` }}>
-              <svg
-                viewBox={`0 0 ${width} ${height}`}
-                width={width}
-                height={height}
-                role="img"
-                aria-label={`Writing volume trend by ${metricLabel}`}
-                className="block"
-              >
-                <defs>
-                  <linearGradient
-                    id="trend-area-gradient"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
+            <div
+              role="img"
+              aria-label={`Writing volume trend by ${metricLabel}`}
+              className={`mx-auto flex h-52 items-end justify-center ${
+                dense ? "gap-1" : "gap-2"
+              }`}
+              style={{
+                minWidth: `${Math.max(
+                  320,
+                  series.length * (dense ? 15 : 38),
+                )}px`,
+              }}
+            >
+              {series.map((item, index) => {
+                const value = item[metric];
+                const heightPct = maxValue
+                  ? Math.max((value / maxValue) * 100, value > 0 ? 3 : 0)
+                  : 0;
+                const showLabel =
+                  index % labelStep === 0 || index === series.length - 1;
+                const color = barColors[index % barColors.length];
+
+                return (
+                  <div
+                    key={`${range}-${metric}-${item.label}`}
+                    className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
+                    style={{ maxWidth: dense ? undefined : "72px" }}
                   >
-                    <stop
-                      offset="0%"
-                      stopColor={CHART_COLORS.sage}
-                      stopOpacity="0.3"
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor={CHART_COLORS.sage}
-                      stopOpacity="0.02"
-                    />
-                  </linearGradient>
-                </defs>
-
-                {[0, 0.5, 1].map((ratio) => {
-                  const y = padding.top + innerHeight * ratio;
-
-                  return (
-                    <line
-                      key={ratio}
-                      x1={padding.left}
-                      x2={padding.left + innerWidth}
-                      y1={y}
-                      y2={y}
-                      stroke={CHART_COLORS.grid}
-                      strokeWidth="1"
-                      strokeDasharray={ratio === 1 ? "0" : "3 5"}
-                    />
-                  );
-                })}
-
-                <text
-                  x={padding.left}
-                  y={padding.top - 7}
-                  fill={CHART_COLORS.label}
-                  fontSize="9"
-                >
-                  {formatNumber(maxValue)}
-                </text>
-
-                <path d={areaPath} fill="url(#trend-area-gradient)" />
-                <polyline
-                  points={linePoints}
-                  fill="none"
-                  stroke={CHART_COLORS.deep}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-
-                {points.map((point, index) => {
-                  const showLabel =
-                    index % labelStep === 0 || index === series.length - 1;
-                  const anchor =
-                    series.length === 1
-                      ? "middle"
-                      : index === 0
-                        ? "start"
-                        : index === series.length - 1
-                          ? "end"
-                          : "middle";
-
-                  return (
-                    <g key={point.item.label}>
-                      <circle
-                        cx={point.x}
-                        cy={point.y}
-                        r={series.length > 30 ? 2.5 : 3.5}
-                        fill={CHART_COLORS.surface}
-                        stroke={CHART_COLORS.deep}
-                        strokeWidth="2"
-                      >
-                        <title>
-                          {formatTrendLabel(point.item.label)} -{" "}
-                          {point.item.entries}{" "}
-                          {point.item.entries === 1 ? "entry" : "entries"} -{" "}
-                          {formatNumber(point.item.words)} words
-                        </title>
-                      </circle>
-                      {showLabel && (
-                        <text
-                          x={point.x}
-                          y={height - 5}
-                          textAnchor={anchor}
-                          fill={CHART_COLORS.label}
-                          fontSize="8"
-                          letterSpacing="0.5"
-                        >
-                          {formatTrendLabel(point.item.label).toUpperCase()}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-              </svg>
+                    <div className="relative flex w-full flex-1 items-end">
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-full rounded-t-md bg-warm-beige/50"
+                      />
+                      <motion.span
+                        aria-hidden="true"
+                        title={`${formatTrendLabel(item.label)} - ${
+                          item.entries
+                        } ${
+                          item.entries === 1 ? "entry" : "entries"
+                        } - ${formatNumber(item.words)} words`}
+                        initial={{ scaleY: reduce ? 1 : 0 }}
+                        animate={{ scaleY: 1 }}
+                        transition={{
+                          duration: reduce ? 0 : 0.6,
+                          delay: reduce ? 0 : Math.min(index * 0.04, 0.6),
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        style={{
+                          height: `${heightPct}%`,
+                          backgroundColor: color,
+                        }}
+                        className="relative w-full origin-bottom rounded-t-md transition-opacity duration-200 group-hover:opacity-80"
+                      />
+                    </div>
+                    <span
+                      className={`h-3 whitespace-nowrap text-[8px] uppercase tracking-wide text-muted-gray ${
+                        showLabel ? "" : "invisible"
+                      }`}
+                    >
+                      {formatTrendLabel(item.label)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
