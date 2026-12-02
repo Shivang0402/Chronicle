@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, LogOut, User } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { API_BASE } from "../../lib/api";
 
 const menuTransition = { duration: 0.18, ease: [0.16, 1, 0.3, 1] };
 
@@ -131,15 +132,21 @@ export default function AccountMenu({
           ref={triggerRef}
           type="button"
           onClick={() => setOpen((current) => !current)}
-          className={`grid h-8 w-8 place-items-center rounded-full bg-sage-subtle font-serif text-sm text-sage-deep transition-all hover:bg-sage-deep hover:text-on-primary ${
-            open ? "ring-2 ring-sage/30" : ""
+          className={`grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-sage-subtle transition-all ${
+            open ? "ring-2 ring-sage/30" : "hover:ring-2 hover:ring-sage/20"
           }`}
           aria-label="Account menu"
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={menuId}
         >
-          {initial}
+          <img
+            src={`${API_BASE}/api/avatar?seed=${encodeURIComponent(displayName || email || "C")}&size=64`}
+            alt=""
+            className="h-full w-full object-cover"
+            onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextSibling.style.display = "grid"; }}
+          />
+          <span className="hidden h-full w-full place-items-center font-serif text-sm text-sage-deep">{initial}</span>
         </button>
         {menu}
       </div>
@@ -159,8 +166,14 @@ export default function AccountMenu({
               : "text-charcoal hover:bg-paper/70"
           }`}
         >
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sage-subtle font-serif text-sm text-sage-deep">
-            {initial}
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-sage-subtle">
+            <img
+              src={`${API_BASE}/api/avatar?seed=${encodeURIComponent(displayName || email || "C")}&size=72`}
+              alt=""
+              className="h-full w-full object-cover"
+              onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextSibling.style.display = "grid"; }}
+            />
+            <span className="hidden h-full w-full place-items-center font-serif text-sm text-sage-deep">{initial}</span>
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13px] font-medium text-charcoal">

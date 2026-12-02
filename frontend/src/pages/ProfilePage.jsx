@@ -11,7 +11,7 @@ import PageTransition from "../components/ui/PageTransition";
 import Reveal from "../components/ui/Reveal";
 import { useAuth } from "../hooks/useAuth";
 import useDocumentTitle from "../hooks/useDocumentTitle";
-import { authApi, chronicleApi } from "../lib/api";
+import { authApi, chronicleApi, API_BASE } from "../lib/api";
 import { getAccountId } from "../lib/cryptoSession.js";
 import { clearDrafts, getDraftOwner } from "../lib/drafts";
 import { exportNotice } from "../lib/exportFormats";
@@ -543,8 +543,14 @@ export default function ProfilePage() {
               >
                 <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
                   <div className="flex min-w-0 items-center gap-5">
-                    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-sage-subtle/70 font-serif text-3xl text-sage-dark">
-                      {initial}
+                    <span className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-sage-subtle/70">
+                      <img
+                        src={`${API_BASE}/api/avatar?seed=${encodeURIComponent(displayName || email || "C")}&size=128`}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextSibling.style.display = "grid"; }}
+                      />
+                      <span className="hidden h-full w-full place-items-center font-serif text-3xl text-sage-dark">{initial}</span>
                     </span>
                     <div className="min-w-0">
                       <h2 className="truncate font-serif text-3xl tracking-tight text-charcoal sm:text-4xl">

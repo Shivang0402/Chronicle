@@ -359,7 +359,7 @@ export default function AuthPage() {
                         password: event.target.value,
                       }))
                     }
-                    placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                    placeholder="Enter your password"
                     className="field-input px-10"
                   />
                   <button
